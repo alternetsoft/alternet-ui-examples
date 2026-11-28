@@ -8,14 +8,14 @@ using static Alternet.UI.ControlsSampleUtils;
 
 namespace ControlsSample
 {
-    internal partial class ListViewPage : Panel
+    public partial class ListViewPage : Panel
     {
         private int newItemIndex = 0;
         private int newColIndex = 2;
 
-        private ListControlColumn? nameColumn;
-        private ListControlColumn? dataColumn;
-        private ListControlColumn? infoColumn;
+        private readonly ListControlColumn? nameColumn;
+        private readonly ListControlColumn? dataColumn;
+        private readonly ListControlColumn? infoColumn;
 
         static ListViewPage()
         {
@@ -68,8 +68,22 @@ namespace ControlsSample
                 App.Log($"Item text edited: {e.NewText}");
             };
 
-            /*
+            listView.ListBox.CellClick += (s, e) =>
+            {
+                var logged = false;
+
+                if (!logged)
+                    return;
+
+                var columnHeader = e.Column.Title ?? e.Column.Name ?? "<none>";
+                var itemText = e.Item.SafeCell(e.Column).Text ?? "<none>";
+                Log($"CellClick: Cell: '{itemText}', Column: '{columnHeader}', " +
+                    $"ItemIndex: {e.ItemIndex}, Location: '{e.MouseEventArgs.Location}'");
+            };
+
             listView.SelectionMode = ListViewSelectionMode.Multiple;
+
+            /*
             listView.AllowLabelEdit = true;
             */
         }

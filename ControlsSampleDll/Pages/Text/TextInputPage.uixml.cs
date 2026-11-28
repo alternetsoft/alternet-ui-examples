@@ -3,13 +3,14 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+
 using Alternet.Drawing;
 using Alternet.UI;
 using Alternet.UI.Localization;
 
 namespace ControlsSample
 {
-    internal partial class TextInputPage : Panel
+    public partial class TextInputPage : Panel
     {
         public static bool ConsumeTabKey = false;
 
@@ -17,10 +18,6 @@ namespace ControlsSample
         public static string MaxLengthEditLabel = "Max Length";
         public static string TextBoxEmptyTextHint = "Sample Hint";
         public static string TextBoxSampleText = "Sample Text";
-
-        private readonly Timer timer = new(100);
-
-        private PopupPropertyGrid? popup;
 
         static TextInputPage()
         {
@@ -34,29 +31,22 @@ namespace ControlsSample
 
             textBox.EmptyTextHint = TextBoxEmptyTextHint;
             textBox.Text = TextBoxSampleText;
-            textBox.ValidatorReporter = textImage;
+            textBox.ValueHelper.ValidatorReporter = textImage;
+/*
             textBox.TextMaxLength += TextBox_TextMaxLength;
             textBox.CurrentPositionChanged += TextBox_CurrentPositionChanged;
-            textBox.Options |= TextBoxOptions.DefaultValidation;
-            
+*/
+            textBox.ValueHelper.Options |= TextBoxOptions.DefaultValidation;
+
             textBox.TextChanged += (s, e) =>
-            { 
-                if(LogText)
-                    ReportValueChanged(s,e);
+            {
+                if (LogText)
+                    ReportValueChanged(s, e);
             };
 
             textBox.KeyPress += TextBox_KeyPress;
 
             ErrorsChanged += TextBox_ErrorsChanged;
-
-            // ==== Other
-
-            timer.TickAction = () =>
-            {
-                ReportSelection();
-            };
-
-            timer.StartRepeated();
 
             textBox.PreviewKeyDown += TextBox_PreviewKeyDown;
             textBox.KeyDown += TextBox_KeyDown;
@@ -74,59 +64,116 @@ namespace ControlsSample
 
             panelSettings.HasBorder = false;
 
+            if (DebugUtils.IsDebugOnWindows)
+            {
+                panelSettings.ContextMenuStrip.Add("Clear panel", () =>
+                {
+                    panelSettings.Items.Clear();
+                });
+            }
+
             panelSettings.DoInsideLayout(() =>
             {
+                panelSettings.MinChildMargin = (20, 10, 20, 10);
+
                 App.DebugLogIf("Adding TextBox settings inputs...", false);
 
-                panelSettings.AddInput("ReadOnly", textBox, nameof(TextBox.ReadOnly));
-                panelSettings.AddInput("Password", textBox, nameof(TextBox.IsPassword));
-                panelSettings.AddInput("Has Border", textBox, nameof(TextBox.HasBorder));
-                panelSettings.AddInput("Allow Space Character", this, nameof(AllowSpaceChar));
-                
-                panelSettings.AddInput(
-                    "Allow Default Context Menu",
-                    textBox,
-                    nameof(TextBox.AllowDefaultContextMenu));
-
-                panelSettings.AddHorizontalLine();
-
-                panelSettings.AddInput("Text Align", textBox, nameof(TextBox.TextAlign));
-
-                var e = CustomEventArgs.CreateWithFlag("IsRequired");
-
-                var itemMinLengthEdit = panelSettings.AddInput(
-                    MinLengthEditLabel,
-                    textBox,
-                    nameof(TextBox.MinLength),
-                    e);
-                itemMinLengthEdit.ValueChanged += (s, e) =>
+                panelSettings.RoundBorder("Flags", container =>
                 {
-                    textBox.RunDefaultValidation();
+                    panelSettings.AddInput<bool>(
+                                "ReadOnly",
+                                () => textBox.ReadOnly,
+                                (value) => textBox.ReadOnly = value,
+                                e: null);
+
+                    panelSettings.AddInput("Password", textBox, nameof(TextPicker.IsPassword));
+                    panelSettings.AddInput("Has Border", textBox, nameof(TextPicker.HasBorder));
+                    panelSettings.AddInput("Allow Space Character", this, nameof(AllowSpaceChar));
+
+                    panelSettings.AddInput(
+                        "Allow Default Context Menu",
+                        textBox,
+                        nameof(TextBox.AllowDefaultContextMenu));
+                });
+
+                ControlUtils.AddContextMenuItemsForThemeSelection(panelSettings, scrollViewer);
+
+                textBox.EnterPressed += (s, e) =>
+                {
+                    App.Log("TextBox: Enter pressed");
                 };
 
-                var itemMaxLengthEdit = panelSettings.AddInput(
-                    MaxLengthEditLabel,
-                    textBox,
-                    nameof(TextBox.MaxLength),
-                    e);
-                itemMaxLengthEdit.ValueChanged += (s, e) =>
+                // Second group of settings
+
+                panelSettings.RoundBorder("Text", container =>
                 {
-                    textBox.RunDefaultValidation();
-                };
+                    panelSettings.AddInput("Text Align", textBox, nameof(TextPicker.TextAlign));
 
-                panelSettings.AddInput("Foreground Color", textBox, nameof(ForeColor));
-                panelSettings.AddInput("Background Color", textBox, nameof(BackColor));
+                    CustomEventArgs lengthArgs = new("IsRequired", "CheckBoxInLabel");
 
-                panelSettings.AddLinkLabel("Change Text", ChangeTextButton_Click);
-                panelSettings.AddLinkLabel("Show All Properties", ShowProperties_Click);
+                    var itemMinLengthEdit = panelSettings.AddInput(
+                        MinLengthEditLabel,
+                        textBox.ValueHelper,
+                        nameof(TextBox.ValueHelper.MinLength),
+                        lengthArgs);
+                    itemMinLengthEdit.ValueChanged += (s, e) =>
+                    {
+                        textBox.ValueHelper.RunDefaultValidation();
+                    };
 
-                panelSettings.AddHorizontalLine();
+                    var minLengthEdit = panelSettings.GetItemControlEditor(itemMinLengthEdit);
+                    var minLengthEditLabel = panelSettings.GetItemControlLabel(itemMinLengthEdit);
 
-                panelSettings.AddInput("Log Text", this, nameof(LogText));
-                panelSettings.AddInput("Log Position", this, nameof(LogPosition));
-                panelSettings.AddInput("Log Selection", this, nameof(LogSelection));
+                    if (minLengthEdit is TextPickerAndButton textBoxAndButton)
+                    {
+                        textBoxAndButton.Buttons.IsVisible = true;
+                        textBoxAndButton.SetSingleButton(KnownButton.Cancel);
+                        textBoxAndButton.ButtonClick += (s, e) =>
+                        {
+                            textBoxAndButton.Text = "0";
+                        };
+                    }
 
-                panelSettings.AddHorizontalLine();
+                    if (minLengthEditLabel is XCheckBox checkBox)
+                    {
+                        checkBox.Checked = true;
+                        checkBox.Item.IsCheckBoxEnabled = false;
+                    }
+
+                    var itemMaxLengthEdit = panelSettings.AddInput(
+                        MaxLengthEditLabel,
+                        textBox.ValueHelper,
+                        nameof(TextBox.ValueHelper.MaxLength),
+                        lengthArgs.Flag("UseUpDown"));
+
+                    var maxLengthEditLabel = panelSettings.GetItemControlLabel(itemMaxLengthEdit);
+
+                    if (maxLengthEditLabel is XCheckBox checkBox2)
+                    {
+                        checkBox2.Checked = true;
+                        checkBox2.Item.IsCheckBoxEnabled = false;
+                    }
+
+                    itemMaxLengthEdit.ValueChanged += (s, e) =>
+                    {
+                        textBox.ValueHelper.RunDefaultValidation();
+                    };
+
+                    panelSettings.AddLinkLabel("Change Text", ChangeTextButton_Click);
+
+                    panelSettings.AddInput("Log Text", this, nameof(LogText));
+                });
+
+                // Third group of settings
+
+                panelSettings.RoundBorder("Colors", container =>
+                {
+                    panelSettings.AddInput("Foreground Color", textBox, nameof(ForeColor));
+
+                    panelSettings.AddInput("Background Color", textBox, nameof(BackColor));
+                });
+
+                panelSettings.FirstChild!.MarginTop = 20;
 
                 App.DebugLogIf("Done adding TextBox settings inputs...", false);
             });
@@ -134,7 +181,6 @@ namespace ControlsSample
 
         protected override void DisposeManaged()
         {
-            timer.Stop();
             base.DisposeManaged();
         }
 
@@ -180,7 +226,7 @@ namespace ControlsSample
             if (errorCount == 0)
                 return;
 
-            if(errorCount == 1)
+            if (errorCount == 1)
             {
                 var firstError = errors.FirstOrDefault();
                 App.LogError(firstError);
@@ -195,7 +241,7 @@ namespace ControlsSample
             {
                 if (s != null)
                     s += Environment.NewLine;
-                s+=$"Error {index++}: {error}";
+                s += $"Error {index++}: {error}";
             }
 
             exception.AdditionalInformation = s;
@@ -205,21 +251,7 @@ namespace ControlsSample
 
         internal bool UsePopup { get; set; } = false;
 
-        private void ShowProperties_Click(object? sender, EventArgs e)
-        {
-            if (UsePopup)
-            {
-                popup ??= PopupPropertyGrid.CreatePropertiesPopup();
-                popup.StartLocation = WindowStartLocation.ScreenTopRight;
-                popup.MainControl.SetProps(textBox, true);
-                popup.Show();
-            }
-            else
-            {
-                WindowPropertyGrid.ShowDefault(null, textBox, true);
-            }
-        }
-
+        /*
         private string? reportedSelection;
 
         private void ReportSelection()
@@ -241,6 +273,7 @@ namespace ControlsSample
                 }
             }
         }
+        */
 
         private void TextInputPage_Idle(object? sender, EventArgs e)
         {
@@ -254,32 +287,32 @@ namespace ControlsSample
 
         public static bool AllowSpaceChar { get; set; } = true;
 
-        private void TextBox_CurrentPositionChanged(object? sender, EventArgs e)
-        {
-            if (!TextInputPage.LogPosition)
-                return;
+        /*
+                private void TextBox_CurrentPositionChanged(object? sender, EventArgs e)
+                {
+                    if (!TextInputPage.LogPosition)
+                        return;
 
-            var currentPos = textBox.CurrentPosition;
-            if (currentPos is null)
-                return;
-            var name = textBox.Name ?? textBox.GetType().Name;
-            var prefix = $"{name}.CurrentPos:";
-            App.LogReplace($"{prefix} {currentPos.Value + 1}", prefix);
-        }
+                    var currentPos = textBox.CurrentPosition;
+                    if (currentPos is null)
+                        return;
+                    var name = textBox.Name ?? textBox.GetType().Name;
+                    var prefix = $"{name}.CurrentPos:";
+                    App.LogReplace($"{prefix} {currentPos.Value + 1}", prefix);
+                }
 
-        private void TextBox_TextMaxLength(object? sender, EventArgs e)
-        {
-            App.Log("TextBox: Text max length reached");
-        }
+                private void TextBox_TextMaxLength(object? sender, EventArgs e)
+                {
+                    App.Log("TextBox: Text max length reached");
+                }
+        */
 
         internal static void GetTextChangedInfo(
             object? sender,
             out string? varName,
             out string? varValue)
         {
-            var textBox = (sender as ValueEditorCustom)?.TextBox;
-            textBox ??= sender as TextBox;
-            if (textBox is null)
+            if (sender is not IValueHelperProperty textBox || sender is not AbstractControl control)
             {
                 varName = null;
                 varValue = null;
@@ -287,14 +320,14 @@ namespace ControlsSample
             }
 
             var name = (sender as AbstractControl)?.Name;
-            var value = textBox.Text;
+            var value = control.Text;
             string prefix;
             if (name is null)
                 prefix = "TextBox";
             else
                 prefix = $"{name}";
 
-            var asNumber = textBox.TextAsNumber;
+            var asNumber = textBox.ValueHelper.TextAsNumber;
 
             if (asNumber is not null)
                 asNumber = $" => {asNumber} | {asNumber.GetType().Name}";
@@ -306,7 +339,7 @@ namespace ControlsSample
         internal static void ReportValueChanged(object? sender, EventArgs e)
         {
             GetTextChangedInfo(sender, out var varName, out var varValue);
-            if(varName is not null)
+            if (varName is not null)
                 App.LogNameValueReplace(varName, varValue);
         }
 

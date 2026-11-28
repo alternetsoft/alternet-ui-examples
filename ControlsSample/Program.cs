@@ -85,11 +85,6 @@ namespace ControlsSample
             var testBadFont = false;
 
             var isDark = CommandLineArgs.ParseAndGetIsDarkOrNull();
-            var useLegacyPaint = CommandLineArgs.ParseAndGetBoolOrNull("-UseLegacyPaint");
-
-            if (useLegacyPaint.HasValue)
-            {
-            }
 
             if (isDark.HasValue)
             {
@@ -143,6 +138,8 @@ namespace ControlsSample
             }
 
             var window = new MainWindow();
+
+            window.MainTabControl.Add("Controls", () => new PropertyGridSample.MainControl());
 
             window.AddPage("WebBrowser", () => new WebBrowserPage());
             window.AddPage("RichTextBox", () => new TextRichPage());

@@ -14,8 +14,6 @@ namespace PropertyGridSample
             if (control is not PictureBox pictureBox)
                 return;
             pictureBox.ImageStretch = false;
-            SetBackgrounds(pictureBox);
-            pictureBox.SuggestedSize = 150;
             pictureBox.ParentBackColor = true;
 
             pictureBox.Borders ??= new();
@@ -25,8 +23,6 @@ namespace PropertyGridSample
             pictureBox.Borders.SetAll(border);
 
             pictureBox.Image = DefaultImage;
-
-            pictureBox.DisabledImage = DefaultImage.ToGrayScale();
 
             pictureBox.VisualStateChanged += VisualStateChanged;
             pictureBox.Click += PictureBox_Click;
@@ -52,6 +48,11 @@ namespace PropertyGridSample
             {
                 App.LogNameValueReplace("PictureBox.VisualState", (sender as PictureBox)?.VisualState);
             }
+        }
+
+        internal static void InitToggleSwitch(ToggleSwitch c)
+        {
+            c.Text = "ToggleSwitch";
         }
     }
 }

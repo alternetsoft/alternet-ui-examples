@@ -1,12 +1,13 @@
 ﻿using System;
 using System.Linq;
 using System.Reflection;
+
 using Alternet.UI;
 using Alternet.Drawing;
 
 namespace ControlsSample
 {
-    internal partial class TabControlPage : Panel
+    public partial class TabControlPage : Panel
     {
         private const string ResPrefixSmall = "embres:ControlsSampleDll.Resources.ToolBarPng.Small.";
         private const string ResPrefixLarge = "embres:ControlsSampleDll.Resources.ToolBarPng.Large.";
@@ -31,9 +32,9 @@ namespace ControlsSample
                 tabControl.Parent = this;
                 InitializeComponent();
 
-                var page0 = InsertPage();
-                var page1 = InsertPage();
-                var page2 = InsertPage();
+                var page0 = InsertPage<SpeedButton>();
+                var page1 = InsertPage<SpeedButton>();
+                var page2 = InsertPage<SpeedButton>();
 
                 tabAlignmentComboBox.EnumType = typeof(TabAlignment);
                 tabAlignmentComboBox.Value = TabAlignment.Top;
@@ -42,7 +43,7 @@ namespace ControlsSample
 
                 ImageSet image;
 
-                if(UseSmallImages)
+                if (UseSmallImages)
                 {
                     image = ImageSet.FromUrl($"{ResPrefixSmall}Calendar16.png");
                 }
@@ -52,13 +53,13 @@ namespace ControlsSample
                 }
 
                 tabControl.SetTabImage(0, image);
-                tabControl.SetTabSvg(2, KnownSvgImages.ImgGear, null, LightDarkColors.Blue);
+                tabControl.SetTabSvg(2, KnownSvgImages.ImgGear, null, ThemedColors.Blue.GetColor(this));
 
                 tabControl.TabSizeChanged += TabControl_TabSizeChanged;
                 tabControl.SelectedIndexChanged += TabControl_SelectedIndexChanged;
 
                 var button = tabControl.GetHeaderButtonAt(1);
-                if(button is not null)
+                if (button is not null)
                 {
                     button.ContextMenuStrip.Add("Sample command", () => App.Log("Sample command clicked"));
                     var item = button.ContextMenuStrip.Add(
@@ -79,18 +80,33 @@ namespace ControlsSample
                     item.Enabled = false;
                 }
 
+                tabControl.VertDirection = VerticalTextDirection.BottomToTop;
+
                 this.ContextMenuStrip.Add("Toggle vertical text", () =>
                 {
-                    if(tabControl.IsVerticalText)
-                    {
-                        tabControl.ImageToText = ImageToText.Horizontal;
-                        tabControl.IsVerticalText = false;
-                    }
+                    ToggleVerticalText();
+                });
+
+                this.ContextMenuStrip.Add("Set animated image", () =>
+                {
+                    var newButton = new AnimatedSpeedButton();
+
+                    newButton.SvgImage = KnownSvgImages.ImgBell;
+                    newButton.AnimatedImage
+                        = AnimatedImage.CreateBlinkingColor(KnownSvgImages.ImgBell, 32, ThemedColors.Red).Light;
+                    newButton.IsAnimated = true;
+                    newButton.Text = "AnimatedSpeedButton";
+                    newButton.TextVisible = true;
+
+                    tabControl.HeaderControl.ChangeHeaderButton(0, newButton);
+                });
+
+                this.ContextMenuStrip.Add("Toggle vertical direction", () =>
+                {
+                    if (tabControl.VertDirection == VerticalTextDirection.TopToBottom)
+                        tabControl.VertDirection = VerticalTextDirection.BottomToTop;
                     else
-                    {
-                        tabControl.ImageToText = ImageToText.Vertical;
-                        tabControl.IsVerticalText = true;
-                    }
+                        tabControl.VertDirection = VerticalTextDirection.TopToBottom;
                 });
 
                 this.ContextMenuStrip.Add("Toggle interior border", () =>
@@ -102,6 +118,24 @@ namespace ControlsSample
                 {
                     tabControl.ContentVisible = !tabControl.ContentVisible;
                 });
+
+                this.ContextMenuStrip.Add("Add tab with animated image", () =>
+                {
+                    var idx = InsertPage<AnimatedSpeedButton>();
+                    var panel = tabControl.HeaderControl.Tabs.LastOrDefault();
+                    var button = panel?.HeaderButton;
+
+                    if (button is AnimatedSpeedButton animatedButton)
+                    {
+                        animatedButton.SvgImage = KnownSvgImages.ImgBell;
+                        animatedButton.AnimatedImage
+                            = AnimatedImage.CreateBlinkingColor(KnownSvgImages.ImgBell, 32, ThemedColors.Red).Light;
+                        animatedButton.IsAnimated = true;
+                        animatedButton.Text = "AnimatedSpeedButton";
+                        animatedButton.TextVisible = true;
+                    }
+                });
+
 
                 tabControl.MinHeight = 300;
                 tabControl.HasCloseButton = true;
@@ -120,7 +154,7 @@ namespace ControlsSample
         private void TabControl_SelectedIndexChanged(object? sender, EventArgs e)
         {
             var selected = tabControl.SelectedPage as TabPage;
-            if(selected is not null)
+            if (selected is not null)
                 App.Log($"TabControl TabPage.Index: {selected.Index}");
             else
                 App.Log($"TabControl SelectedIndex: {tabControl.SelectedIndex}");
@@ -142,11 +176,11 @@ namespace ControlsSample
         {
             if (tabControl.TabCount == 0)
             {
-                InsertPage();
+                InsertPage<SpeedButton>();
                 return;
             }
 
-            InsertPage(tabControl.TabCount - 1);
+            InsertPage<SpeedButton>(tabControl.TabCount - 1);
         }
 
         private void RemoveSelectedPageButton_Click(object? sender, EventArgs e)
@@ -156,13 +190,14 @@ namespace ControlsSample
 
         private void AppendPageButton_Click(object? sender, EventArgs e)
         {
-            InsertPage();
+            InsertPage<SpeedButton>();
         }
 
-        private TabPage InsertPage(int? index = null)
+        private TabPage InsertPage<TSpeedButton>(int? index = null)
+            where TSpeedButton : SpeedButton, new()
         {
             var s = "Page " + GenItemIndex();
-            TabPage page = new() 
+            TabPage page = new()
             {
                 Padding = 5,
             };
@@ -175,9 +210,9 @@ namespace ControlsSample
 
             page.Children.Add(panel);
 
-            for (int i=1; i < 4; i++)
+            for (int i = 1; i < 4; i++)
             {
-                var button = new StdButton()
+                var button = new XButton()
                 {
                     Text = s + " Button " + i.ToString(),
                     Margin = 5,
@@ -190,7 +225,7 @@ namespace ControlsSample
 
             page.Title = s;
 
-            tabControl.Insert(index, page);
+            tabControl.Insert<TSpeedButton>(index, page);
 
             return page;
         }
@@ -205,9 +240,25 @@ namespace ControlsSample
             tabControl.RemoveAll();
         }
 
+        private void ToggleVerticalText()
+        {
+            if (tabControl.IsVerticalText)
+            {
+                tabControl.ImageToText = ImageToText.Horizontal;
+                tabControl.IsVerticalText = false;
+            }
+            else
+            {
+                tabControl.ImageToText = ImageToText.Vertical;
+                tabControl.IsVerticalText = true;
+            }
+
+            UpdateOtherProperties();
+        }
+
         private void ToggleVerticalTextButton_Click(object? sender, EventArgs e)
         {
-            tabControl.IsVerticalText = !tabControl.IsVerticalText;
+            ToggleVerticalText();
         }
 
         private void ToggleCloseButton_Click(object? sender, EventArgs e)
@@ -215,13 +266,27 @@ namespace ControlsSample
             tabControl.HasCloseButton = !tabControl.HasCloseButton;
         }
 
+        private void UpdateOtherProperties()
+        {
+            var tabAlignment = tabControl.TabAlignment;
+            var isTopOrBottom = tabAlignment == TabAlignment.Top || tabAlignment == TabAlignment.Bottom;
+            var isLeftOrRight = tabAlignment == TabAlignment.Left || tabAlignment == TabAlignment.Right;
+            var isVerticalText = tabControl.IsVerticalText;
+            tabControl.DrawTabSeparatorLines = (isTopOrBottom && !isVerticalText) || (isLeftOrRight && isVerticalText);
+
+            var isImageCentered = isVerticalText;
+            tabControl.HeaderControl.ImageHorizontalAlignment = isImageCentered ? HorizontalAlignment.Center : HorizontalAlignment.Left;
+        }
+
         private void TabAlignmentComboBox_SelectedItemChanged(object? sender, EventArgs e)
         {
-            if(tabAlignmentComboBox.Value is TabAlignment tabAlignment)
-                tabControl.TabAlignment = tabAlignment;
+            if (tabAlignmentComboBox.Value is not TabAlignment tabAlignment)
+                return;
+            tabControl.TabAlignment = tabAlignment;
+
+            UpdateOtherProperties();
 
             var preferredSize = tabAlignmentComboBox.GetPreferredSize();
-            tabAlignmentComboBox.InvalidateBestSize();
             var preferredSize2 = tabAlignmentComboBox.GetPreferredSize();
 
             App.DebugLogIf(

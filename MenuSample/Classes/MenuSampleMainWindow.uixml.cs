@@ -116,6 +116,8 @@ namespace MenuSample
 
             InitializeComponent();
 
+            mainPanel.DrawTabSeparatorLines = false;
+
             rootPanel.Layout = LayoutStyle.Vertical;
             rootPanel.Children.Prepend(toolbar);
 
@@ -145,7 +147,7 @@ namespace MenuSample
 
             this.Closing += MainWindow_Closing;
 
-            contextMenuBorder.BorderColor = Color.Red;
+            contextMenuBorder.BorderColor = ExactColors.Red;
             contextMenuBorder.BorderWidth = new Thickness(2, 2, 2, 2);
 
             contextMenuLabel.Font = AbstractControl.DefaultFont.AsBold;
@@ -216,20 +218,15 @@ namespace MenuSample
 
             menu.Add("Add progress bar", () =>
             {
-                var panel = new StatusBarPanel(BarPanelKind.ProgressBar);
+                var panel = new StatusBarPanel(BarPanelKind.CustomControl);
 
-                panel.ControlCreated += (s, e) =>
-                {
-                    var progressBar = panel.AsProgressBar;
+                var progressBar = new XProgressBar();
+                progressBar.ConfigureForStatusBar();
+                progressBar.Value = 50;
+                progressBar.Minimum = 0;
+                progressBar.Maximum = 100;
 
-                    if (progressBar != null)
-                    {
-                        progressBar.Value = 50;
-                        progressBar.Minimum = 0;
-                        progressBar.Maximum = 100;
-                    }
-                };
-
+                panel.CustomControl = progressBar;
                 GetBar().Panels.Add(panel);
             });
 
@@ -273,8 +270,9 @@ namespace MenuSample
                     return;
                 }
 
-                if (panel.CustomControl is StdCheckBox)
+                if (panel.CustomControl is XCheckBox)
                     panel.CustomControl = CreateSpeedColorButton();
+                else
                 if (panel.CustomControl is SpeedColorButton)
                     panel.CustomControl = null;
                 else
@@ -420,8 +418,6 @@ namespace MenuSample
 
         private void StatusEditButton_Click(object? sender, EventArgs e)
         {
-            StatusBar ??= new StatusBar();
-            DialogFactory.EditItemsWithListEditor(GetStatusBar());
         }
 
         private void StatusClearButton_Click(object? sender, EventArgs e)
@@ -526,9 +522,9 @@ namespace MenuSample
         private void OpenMenuItem_Click(object? sender, EventArgs e) =>
             LogEvent("Open");
 
-        private StdSlider CreateSlider()
+        private XSlider CreateSlider()
         {
-            var slider = new StdSlider()
+            var slider = new XSlider()
             {
                 Minimum = 0,
                 Maximum = 100,
@@ -541,21 +537,21 @@ namespace MenuSample
             return slider;
         }
 
-        private StdButton CreateStdButton()
+        private XButton CreateStdButton()
         {
-            var button = new StdButton()
+            var button = new XButton()
             {
-                ToolTip = "StdButton",
+                ToolTip = "XButton",
                 VerticalAlignment = VerticalAlignment.Stretch,
             };
             return button;
         }
 
-        private StdCheckBox CreateCheckBox()
+        private XCheckBox CreateCheckBox()
         {
-            var button = new StdCheckBox()
+            var button = new XCheckBox()
             {
-                Text = "StdCheckBox",
+                Text = "XCheckBox",
                 VerticalAlignment = VerticalAlignment.Stretch,
                 IsChecked = true,
             };
@@ -762,7 +758,7 @@ namespace MenuSample
             object? sender,
             EventArgs e)
         {
-            if(sender is not StdCheckBox checkBox)
+            if(sender is not XCheckBox checkBox)
                 return;
             toolbar.TextVisible = checkBox.IsChecked;
             VerticalCheckBox_Changed(null, EventArgs.Empty);
@@ -825,7 +821,7 @@ namespace MenuSample
             object? sender,
             EventArgs e)
         {
-            if (sender is not StdCheckBox checkBox)
+            if (sender is not XCheckBox checkBox)
                 return;
             toolbar.ImageVisible = checkBox.IsChecked;
         }

@@ -8,7 +8,7 @@ using Alternet.Drawing;
 
 namespace ControlsSample
 {
-    internal partial class VListBoxSamplePage : Panel
+    public partial class VListBoxSamplePage : Panel
     {
         private readonly ListSource items1 = new();
         private readonly ListSource items2 = new();
@@ -29,7 +29,7 @@ namespace ControlsSample
 
         public VListBoxSamplePage()
         {
-            PropertyGridSample.ObjectInit.AddDefaultOwnerDrawItemsForListBox(listBox, (s) =>
+            DemoUtils.AddDefaultOwnerDrawItemsForListBox(listBox, (s) =>
             {
                 items1.Add(s);
             });
@@ -45,11 +45,13 @@ namespace ControlsSample
 
             Title = "Virtual";
 
+            showAccentMarkCheckBox.BindBoolProp(listBox, nameof(VirtualListBox.ShowAccentMarker));
+
             listBox.DebugIdentifier = "DemoListBox";
             findExactCheckBox.BindBoolProp(this, nameof(FindExact));
             findIgnoreCaseCheckBox.BindBoolProp(this, nameof(FindIgnoreCase));
             findText.TextChanged += FindText_TextChanged;
-            PropertyGridSample.ObjectInit.InitListBoxItems(listBox);
+            DemoUtils.InitVirtualListBox(listBox);
 
             splitter.TargetMode = SplitterTargetMode.NextVisibleSibling;
             Children.Prepend(splitter);
@@ -68,15 +70,6 @@ namespace ControlsSample
 
             SetSizeToContent();
             listBox.CheckedChanged += ListBox_CheckedChanged;
-
-            otherThemeCheckBox.CheckedChanged += (s, e) =>
-            {
-                if (otherThemeCheckBox.IsChecked)
-                    LightDarkColor.IsDarkOverride = !IsDarkBackground;
-                else
-                    LightDarkColor.IsDarkOverride = null;
-                listBox.Invalidate();
-            };
 
             var contextMenu = vertPanel2.ContextMenuStrip;
 
@@ -99,6 +92,17 @@ namespace ControlsSample
                 ListControlItem.DrawDebugCornersOnElements = !ListControlItem.DrawDebugCornersOnElements;
                 listBox.Invalidate();
             });
+
+            contextMenu.Add("Toggle accent marker", () =>
+            {
+                listBox.ShowAccentMarker = !listBox.ShowAccentMarker;
+            });
+
+            contextMenu.Add("Toggle hovered selection", () =>
+            {
+                listBox.IsHoverSelectionEnabled = !listBox.IsHoverSelectionEnabled;
+            });
+
 
             contextMenu.Add("Next item alignment", () =>
             {
@@ -134,6 +138,87 @@ namespace ControlsSample
                 if (item6 is not null)
                     item6.IsVisible = !item6.IsVisible;
                 listBox.Invalidate();
+            });
+
+            contextMenu.AddSeparator();
+
+            contextMenu.Add("Set Color Theme: Auto", () =>
+            {
+                listBox.SetColorThemeToDefault();
+            });
+
+            contextMenu.Add("Set Color Theme: Dark", () =>
+            {
+                listBox.SetColorThemeToDark();
+            });
+
+            contextMenu.Add("Set Color Theme: Light", () =>
+            {
+                listBox.SetColorThemeToLight();
+            });
+
+            contextMenu.Add("Add item with three text lines", () =>
+            {
+                ListControlItem item = new("item A line 1\nitem A line 2\nItem A line 3");
+                item.LabelFlags = DrawLabelFlags.TextHasNewLineChars;
+                listBox.Add(item);
+
+                listBox.AddSeparator();
+
+                ListControlItem item2 = new("item B line 1\nitem B line 2\nItem B line 3");
+                item2.LabelFlags = DrawLabelFlags.TextHasNewLineChars;
+                listBox.Add(item2);
+            });
+
+            contextMenu.Add("Init data with multiple columns", () =>
+            {
+                DoInsideUpdate(() =>
+                {
+                    listBox.VertGridLines = true;
+                    listBox.RemoveAll();
+                    listBox.Columns.Clear();
+
+                    var col1 = new ListControlColumn("Col1", 25);
+                    var col2 = new ListControlColumn("Col2", 25);
+                    var col3 = new ListControlColumn("Col3", 25);
+                    var col4 = new ListControlColumn("Col4", 25);
+                    var col5 = new ListControlColumn("Col5", 25);
+
+                    listBox.Columns.Add(col1);
+                    listBox.Columns.Add(col2);
+                    listBox.Columns.Add(col3);
+                    listBox.Columns.Add(col4);
+                    listBox.Columns.Add(col5);
+
+                    for (int i = 0; i < 10; i++)
+                    {
+                        var item = new ListControlItem();
+                        SetValue(col1, 1);
+                        SetValue(col2, 2);
+                        SetValue(col3, 3);
+                        SetValue(col4, 4);
+                        SetValue(col5, 5);
+
+                        void SetValue(ListControlColumn col, int colIndex)
+                        {
+                            item.SafeCell(col).Value = $"Item {i} Col{colIndex}";
+                        }
+
+                        listBox.Add(item);
+                    }
+
+                    listBox.SetColumnsWidthToMaxContentSize();
+
+                    listBox.EnableCellSelection(true);
+
+                    listBox.CellSelectionChanged -= OnCellSelection;
+                    listBox.CellSelectionChanged += OnCellSelection;
+
+                    void OnCellSelection(object? sender, CellSelectionEventArgs e)
+                    {
+                        App.Log($"CellSelectionChanged: Item={e.Item}, Selected={e.Selected}");
+                    }
+                });
             });
 
             var item = listBox.GetItem(1);
@@ -199,7 +284,6 @@ namespace ControlsSample
 
         private void EditorButton_Click(object? sender, System.EventArgs e)
         {
-            DialogFactory.EditItemsWithListEditor(listBox);
         }
 
         private void HasBorderButton_Click(object? sender, EventArgs e)

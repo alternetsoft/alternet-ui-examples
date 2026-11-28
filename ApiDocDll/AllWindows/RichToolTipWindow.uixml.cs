@@ -30,10 +30,10 @@ namespace ApiDoc
             tooltip.Title = "Another Title";
             tooltip.Text = "Some text";
             tooltip.SetIcon(MessageBoxIcon.Error);
-            tooltip.SetToolTipBackgroundColor(Color.Red);
-            tooltip.SetToolTipForegroundColor(Color.White);
+            tooltip.SetToolTipBackgroundColor(ThemedColors.Red);
+            tooltip.SetToolTipForegroundColor(ThemedColors.White);
             tooltip.SetTitleFont(Control.DefaultFont.Larger().AsBold);
-            tooltip.SetTitleForegroundColor(Color.White);
+            tooltip.SetTitleForegroundColor(ThemedColors.White);
             tooltip.ShowToolTip();
         }
         #endregion

@@ -9,26 +9,6 @@ namespace PropertyGridSample
 {
     public partial class ObjectInit
     {
-        public static void InitTextBoxAndButton(object control)
-        {
-            if (control is not TextBoxAndButton textBox)
-                return;
-            textBox.Text = "some text";
-            textBox.HasBtnEllipsis = true;
-            textBox.InnerSuggestedWidth = 200;
-            textBox.ButtonClick += (s, e) =>
-            {
-                var str = textBox.GetBtnName(e.ButtonId);
-
-                if (!string.IsNullOrEmpty(str))
-                    str = ": " + str;
-
-                var prefix = "TextBoxAndButon.ButtonClick";
-
-                App.Log($"{prefix}{str}");
-            };
-        }
-
         public static void InitTextBoxAndLabel(object control)
         {
             if (control is not TextBoxAndLabel textBox)
@@ -64,7 +44,7 @@ namespace PropertyGridSample
 
                 if (textBox.HasErrors)
                 {
-                    var errors = textBox.GetErrors();
+                    var errors = textBox.ValueHelper.GetErrors();
                     var error = errors.FirstOrDefault();
                     if (error is not null)
                     {
@@ -76,10 +56,10 @@ namespace PropertyGridSample
                 }
                 else
                 {
-                    if (textBox.IsNumber)
+                    if (textBox.ValueHelper.IsNumber)
                     {
                         App.LogReplace(
-                            $"{prefixWithText} Number: <{textBox.TextAsNumber}>.", prefix);
+                            $"{prefixWithText} Number: <{textBox.ValueHelper.TextAsNumber}>.", prefix);
                     }
                     else
                     {
@@ -90,12 +70,20 @@ namespace PropertyGridSample
             };
         }
 
+        public static void InitMultilineTextPicker(object control)
+        {
+            if (control is not MultilineTextPicker textBox)
+                return;
+            textBox.SuggestedSize = DemoUtils.DefaultListSize;
+            textBox.Text = DemoUtils.LoremIpsum;
+        }
+
         public static void InitMultilineTextBox(object control)
         {
             if (control is not MultilineTextBox textBox)
                 return;
-            textBox.SuggestedSize = DefaultListSize;
-            textBox.Text = LoremIpsum;
+            textBox.SuggestedSize = DemoUtils.DefaultListSize;
+            textBox.Text = DemoUtils.LoremIpsum;
         }
     }
 }

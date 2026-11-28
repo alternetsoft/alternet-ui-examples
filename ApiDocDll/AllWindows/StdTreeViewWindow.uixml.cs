@@ -22,7 +22,7 @@ namespace ApiDoc
         }
 
         #region TreeViewCSharpCreation
-        static void AddItems(StdTreeView treeView, int count)
+        static void AddItems(XTreeView treeView, int count)
         {
             var r = new Random();
 
@@ -49,9 +49,9 @@ namespace ApiDoc
             }
         }
 
-        public Alternet.UI.StdTreeView CreateTreeView()
+        public Alternet.UI.XTreeView CreateTreeView()
         {
-            var result = new Alternet.UI.StdTreeView();
+            var result = new Alternet.UI.XTreeView();
             AddItems(result, 10);
             return result;
         }
@@ -60,12 +60,12 @@ namespace ApiDoc
         #region TreeViewEventHandler
         private void TreeView_SelectionChanged(object? sender, EventArgs e)
         {
-            App.Log($"StdTreeView: SelectionChanged. SelectedItem: {treeView.SelectedItem?.Text}");
+            App.Log($"XTreeView: SelectionChanged. SelectedItem: {treeView.SelectedItem?.Text}");
         }
 
         private void TreeView_ExpandedChanged(object? sender, TreeViewEventArgs e)
         {
-            App.Log($"StdTreeView: ExpandedChanged. Item: {e.Item.Text} {e.Item.IsExpanded}");
+            App.Log($"XTreeView: ExpandedChanged. Item: {e.Item.Text} {e.Item.IsExpanded}");
         }
 
         #endregion    

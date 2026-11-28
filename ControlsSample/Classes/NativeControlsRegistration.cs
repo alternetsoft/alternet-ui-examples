@@ -115,7 +115,7 @@ namespace ControlsSample
                 {
                     for (int i = 0; i < count; i++)
                     {
-                        var ix = ObjectInit.GenItemIndex();
+                        var ix = DemoUtils.GenItemIndex();
                         listView.Items.Add(
                             new ListViewItem(new[] {
                             "Item " + ix,
@@ -141,8 +141,41 @@ namespace ControlsSample
         {
             if (control is not RichTextBox textBox)
                 return;
-            textBox.SuggestedSize = ObjectInit.DefaultListSize;
-            textBox.Text = ObjectInit.LoremIpsum;
+            textBox.SuggestedSize = DemoUtils.DefaultListSize;
+            textBox.Text = DemoUtils.LoremIpsum;
+        }
+
+        public static void InitScrollBar(object control)
+        {
+            if (control is not ScrollBar scrollBar)
+                return;
+            scrollBar.SuggestedWidth = 250;
+            scrollBar.Scroll += ScrollBar_Scroll;
+            scrollBar.IsVerticalChanged += ScrollBar_IsVerticalChanged;
+
+            static void ScrollBar_Scroll(object sender, ScrollEventArgs e)
+            {
+                if (!ObjectInit.LogScrollBarPosition)
+                    return;
+                App.AddIdleTask(() =>
+                {
+                    App.LogBeginSection();
+                    App.Log($"Scrollbar {e.Type}, New: {e.NewValue} Old: {e.OldValue}");
+                    (sender as ScrollBar)?.LogInfo();
+                    App.LogEndSection();
+                });
+            }
+
+            static void ScrollBar_IsVerticalChanged(object? sender, EventArgs e)
+            {
+                if (sender is not ScrollBar scrollBar)
+                    return;
+                if (scrollBar.IsVertical)
+                    scrollBar.SuggestedSize = (float.NaN, 250);
+                else
+                    scrollBar.SuggestedSize = (250, float.NaN);
+                scrollBar.PerformLayout();
+            }
         }
 
         public static void InitActions()
@@ -154,6 +187,7 @@ namespace ControlsSample
             ControlsTestWindow.AddPage<NativeProgressBarPage>("Native ProgressBar");
 
             ControlsTestWindow.AddPage<NativeButtonPage>("Native Button");
+            ControlsTestWindow.AddPage<CalendarPage>("Native Calendar");
             ControlsTestWindow.AddPage<NativeCheckBoxesPage>("Native CheckBox");
             ControlsTestWindow.AddPage<NativeRadioButtonsPage>("Native RadioButton");
 
@@ -167,6 +201,7 @@ namespace ControlsSample
 
             CustomInternalSamplesPage.Add("Notify Icon", () => new NotifyIconPage());
 
+            ToolBoxAdd<ScrollBar>();
             ToolBoxAdd<Button>();
             ToolBoxAdd<ComboBox>();
             ToolBoxAdd<GroupBox>();
@@ -178,6 +213,9 @@ namespace ControlsSample
             ToolBoxAdd<CheckedListBox>();
             ToolBoxAdd<TreeView>();
             ToolBoxAdd<ListView>();
+
+            ObjectInit.Actions.Add(typeof(ScrollBar), InitScrollBar);
+
 
             /*
             This is commented out because Slider control doesn't work property on Windows when dark mode is enabled.
@@ -199,7 +237,7 @@ namespace ControlsSample
             ObjectInit.Actions.Add(typeof(ListView), (c) =>
             {
                 ListView listView = (c as ListView)!;
-                listView.SuggestedSize = ObjectInit.DefaultListSize;
+                listView.SuggestedSize = DemoUtils.DefaultListSize;
                 InitListView(listView);
             });
 
@@ -227,8 +265,8 @@ namespace ControlsSample
             ObjectInit.Actions.Add(typeof(TreeView), (c) =>
             {
                 TreeView treeView = (c as TreeView)!;
-                treeView.SuggestedSize = ObjectInit.DefaultListSize;
-                InitVirtualTreeControl(treeView);
+                treeView.SuggestedSize = DemoUtils.DefaultListSize;
+                InitTreeViewControl(treeView);
             });
 
             ObjectInit.Actions.Add(typeof(ProgressBar), (c) =>
@@ -306,7 +344,7 @@ namespace ControlsSample
         {
             if (control is not ListBox listBox)
                 return;
-            listBox.SuggestedSize = ObjectInit.DefaultListSize;
+            listBox.SuggestedSize = DemoUtils.DefaultListSize;
 
             foreach (var item in ObjectInit.GetTenItems())
                 listBox.Items.Add(item);
@@ -315,7 +353,7 @@ namespace ControlsSample
                 => ObjectInit.LogItems("ListBox SelectedIndexChanged", listBox.SelectedItems);
         }
 
-        public static void InitVirtualTreeControl(TreeView control)
+        public static void InitTreeViewControl(TreeView control)
         {
             if (App.SafeWindow.UseSmallImages)
                 control.ImageList = ObjectInit.LoadImageLists().Small;
@@ -335,7 +373,7 @@ namespace ControlsSample
                 {
                     int imageIndex = i % 4;
                     var item = new TreeViewItem(
-                        "Item " + ObjectInit.GenItemIndex(),
+                        "Item " + DemoUtils.GenItemIndex(),
                         imageIndex);
                     for (int j = 0; j < 3; j++)
                     {

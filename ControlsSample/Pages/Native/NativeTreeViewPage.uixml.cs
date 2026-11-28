@@ -32,7 +32,7 @@ namespace ControlsSample
                 treeView.MouseLeftButtonDown += TreeView_MouseLeftButtonDown;
                 treeView.MouseMove += TreeView_MouseMove;
 
-                var imageLists = DemoResourceLoader.LoadImageLists();
+                var imageLists = DemoResourceLoader.LoadImageLists(generic: false);
 
                 if (App.SafeWindow.UseSmallImages)
                 {
@@ -48,7 +48,7 @@ namespace ControlsSample
                 AddDefaultItems();
                 SetCustomColors();
 
-                PropertyGridSample.ObjectInit.AddItems(popupTreeView.MainControl, 10);
+                DemoUtils.AddItems(popupTreeView.MainControl, 10);
                 popupTreeView.AfterHide += PopupTreeView_AfterHide;
             }
 
@@ -90,8 +90,8 @@ namespace ControlsSample
             item.IsBold = true;
 
             item = treeView.Items[4];
-            item.ForegroundColor = Color.Gold;
-            item.BackgroundColor = Color.DarkOliveGreen;
+            item.ForegroundColor = new(Color.Gold);
+            item.BackgroundColor = new(Color.DarkOliveGreen);
             item.Text = "Item with custom colors";
         }
 

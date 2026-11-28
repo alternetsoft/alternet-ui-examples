@@ -26,12 +26,6 @@ Environment.NewLine + Environment.NewLine +
         private FontInfo fontInfo = AbstractControl.DefaultFont;
         private string messageBoxText = "Message Box Text";
 
-        public CommonDialogsWindow(WindowKind kind)
-            : base(kind)
-        {
-            Initialize();
-        }
-
         public CommonDialogsWindow()
         {
             Initialize();
@@ -249,7 +243,7 @@ Environment.NewLine + Environment.NewLine +
             {
                 FontInfo = fontInfo,
                 ShowHelp = false,
-                Color = sampleLabel.ForeColor ?? sampleLabel.RealForegroundColor,
+                Color = sampleLabel.RealForegroundColor.GetColor(this),
             };
 
             if (setCustomTitleCheckBox.IsChecked)
@@ -286,7 +280,7 @@ Environment.NewLine + Environment.NewLine +
         {
             var dialog = new ColorDialog
             {
-                Color = sampleLabel.BackgroundColor ?? sampleLabel.RealBackgroundColor,
+                Color = sampleLabel.RealBackgroundColor.GetColor(this),
             };
 
             if (setCustomTitleCheckBox.IsChecked)
@@ -302,7 +296,7 @@ Environment.NewLine + Environment.NewLine +
                 {
                     LogResult(
                         "Color Dialog Result: Accepted, Color = " + dialog.Color);
-                    sampleLabel.BackgroundColor = dialog.Color;
+                    sampleLabel.BackgroundColor = new(dialog.Color);
                 }
                 else
                 {

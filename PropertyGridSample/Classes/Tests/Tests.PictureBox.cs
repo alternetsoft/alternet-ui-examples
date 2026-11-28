@@ -22,8 +22,8 @@ namespace PropertyGridSample
                 "bold",
                 " fragment",
                 new FontAndColor(
-                    Color.Red,
-                    Color.LightGoldenrodYellow,
+                    new(Color.Red),
+                    new(Color.LightGoldenrodYellow),
                     Control.DefaultFont.Scaled(1.5f)));
 
             return controlTemplate;
@@ -48,6 +48,14 @@ namespace PropertyGridSample
             AddControlAction<PictureBox>("Set border and parent background", TestPictureBoxSetBorderAndParentBack);
 
             AddControlAction<PictureBox>("Set image from tooltip", TestPictureBoxSetImageFromToolTip);
+
+            AddControlAction<PictureBox>("Set svg image", TestPictureBoxSetSvgImage);
+        }
+
+        void TestPictureBoxSetSvgImage(PictureBox control)
+        {
+            control.SvgSize = 64;
+            control.SvgImage = KnownColorSvgImages.ImgWarning;
         }
 
         void TestPictureBoxSetBorderAndParentBack(PictureBox control)
@@ -88,7 +96,7 @@ namespace PropertyGridSample
         {
             RichToolTipParams prm = new();
             prm.Title = "Tooltip title";
-            prm.Text = ObjectInit.LoremIpsumVerySmall;
+            prm.Text = DemoUtils.LoremIpsumVerySmall;
             prm.Image = ObjectInit.DefaultImageSet;
             control.SetImageFrom(prm);
         }

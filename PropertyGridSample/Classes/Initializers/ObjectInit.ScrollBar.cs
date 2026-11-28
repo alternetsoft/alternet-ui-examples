@@ -11,35 +11,32 @@ namespace PropertyGridSample
     {
         public static bool LogScrollBarPosition = true;
 
-        public static void InitScrollBar(object control)
+        public static void InitXScrollBar(object control)
         {
-            if (control is not ScrollBar scrollBar)
+            if (control is not XScrollBar scrollBar)
                 return;
             scrollBar.SuggestedWidth = 250;
             scrollBar.Scroll += ScrollBar_Scroll;
             scrollBar.IsVerticalChanged += ScrollBar_IsVerticalChanged;
 
-            static void ScrollBar_Scroll(object sender, ScrollEventArgs e)
+            void ScrollBar_Scroll(object sender, ScrollEventArgs e)
             {
                 if (!LogScrollBarPosition)
                     return;
                 App.AddIdleTask(() =>
                 {
-                    App.LogBeginSection();
-                    App.Log($"Scrollbar {e.Type}, New: {e.NewValue} Old: {e.OldValue}");
-                    (sender as ScrollBar)?.LogInfo();
-                    App.LogEndSection();
+                    App.Log($"Scrollbar {e.Type}, Value: {scrollBar.Value}");
                 });
             }
 
             static void ScrollBar_IsVerticalChanged(object? sender, EventArgs e)
             {
-                if (sender is not ScrollBar scrollBar)
+                if (sender is not XScrollBar scrollBar)
                     return;
                 if (scrollBar.IsVertical)
-                    scrollBar.SuggestedSize = (Coord.NaN, 250);
+                    scrollBar.SuggestedSize = (float.NaN, 250);
                 else
-                    scrollBar.SuggestedSize = (250, Coord.NaN);
+                    scrollBar.SuggestedSize = (250, float.NaN);
                 scrollBar.PerformLayout();
             }
         }

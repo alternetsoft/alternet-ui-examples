@@ -3,10 +3,12 @@ using System.IO;
 using System.Linq;
 
 using Alternet.UI;
+using Alternet.Drawing;
+using System.Collections.Generic;
 
 namespace ControlsSample
 {
-    internal partial class AnimationPage : VerticalStackPanel
+    public partial class AnimationPage : VerticalStackPanel
     {
         private static readonly string ResPrefix = $"embres:ControlsSampleDll.Resources.Animation.";
 
@@ -28,10 +30,10 @@ namespace ControlsSample
             Margin = 5,
         };
 
-        private readonly StdButton playButton;
-        private readonly StdButton stopButton;
-        private readonly StdButton infoButton;
-        private readonly StdButton showFrameButton;
+        private readonly XButton playButton;
+        private readonly XButton stopButton;
+        private readonly XButton infoButton;
+        private readonly XButton showFrameButton;
 
         static AnimationPage()
         {
@@ -45,13 +47,7 @@ namespace ControlsSample
                 Url = url;
             }
 
-            public AnimatedImageItem(string name, AnimatedImageSet image)
-            {
-                Text = name;
-                AnimatedImageSet = image;
-            }
-
-            public AnimatedImageItem(string name, AnimatedImage image)
+            public AnimatedImageItem(string name, IAnimatedImageSource image)
             {
                 Text = name;
                 AnimatedImage = image;
@@ -59,13 +55,13 @@ namespace ControlsSample
 
             public string? Url { get; set; }
 
-            public AnimatedImageSet? AnimatedImageSet { get; set; }
-
-            public AnimatedImage? AnimatedImage { get; set; }
+            public IAnimatedImageSource? AnimatedImage { get; set; }
         }
 
         public AnimationPage()
         {
+            selectComboBox.UsePopupItemAsValue = true;
+
             Padding = 10;
 
             animation.Parent = this;
@@ -95,6 +91,26 @@ namespace ControlsSample
                 new ("Spinner", AnimationSpinner),
                 new ("Alternet", AnimationAlternet),
                 new ("Dual Ring", KnownAnimatedImages.DualRingSet),
+
+                // Uses animated image for the light theme but it's properties 
+                // OtherThemeVariant and IsDark are property configured for the dark theme.
+                // So, AnimationPlayer will choose the light theme animated image for the light theme
+                // and dark theme animated image for the dark theme.
+                new ("Svg Hour Glass", KnownAnimatedImages.SvgHourGlass32Light),
+
+                // This is an example of how to create a blinking animation from a static image.
+                // The blinking animation is created by using the CreateBlinking method of the
+                // AnimatedImage class, which takes a static image and creates an animated image
+                // that blinks on and off.
+                new ("Blinking ", AnimatedImage.CreateBlinking(KnownSvgImages.ImgBell, 64).Light),
+
+                // This is an example of how to create a blinking animation from a static image with a custom color.
+                // The blinking animation is created by using the CreateBlinkingColor method of the
+                // AnimatedImage class, which takes a static image and creates an animated image
+                // that cycles through a set of colors, creating a blinking effect. In this case,
+                // the color of the second frame is set to blue. The first frame uses the default svg color.
+                new ("Blinking Color", AnimatedImage.CreateBlinkingColor(KnownSvgImages.ImgClock, 64, ThemedColors.Blue).Light),
+
                 new (AnimationCustom, AnimationCustom),
             };
 
@@ -105,10 +121,10 @@ namespace ControlsSample
 
             var stackPanel = new VerticalStackPanel(this);
 
-            playButton = new StdButton("Play", () => { animation.Play(); });
-            stopButton = new StdButton("Stop", animation.Stop);
-            infoButton = new StdButton("Info", ShowInfo);
-            showFrameButton = new StdButton("Frame 0", ShowFrame);
+            playButton = new XButton("Play", () => { animation.Play(); });
+            stopButton = new XButton("Stop", animation.Stop);
+            infoButton = new XButton("Info", ShowInfo);
+            showFrameButton = new XButton("Frame 0", ShowFrame);
 
             new ControlSet(playButton, stopButton, infoButton, showFrameButton)
             .Margin(5).HorizontalAlignment(HorizontalAlignment.Left)
@@ -117,8 +133,7 @@ namespace ControlsSample
 
         private void ShowFrame()
         {
-            var url = animation.AnimationUrl;
-            var bitmap = AnimatedImageExtractor.GetFrame(url, 0);
+            var bitmap = animation.GetFrame(0);
 
             if (bitmap != null)
             {
@@ -131,9 +146,11 @@ namespace ControlsSample
         {
             var url = animation.AnimationUrl;
 
+            if (url is not null)
+                App.Log($"Animation.Url: {url}");
             App.Log($"Animation.IsOk: {animation.IsOk}");
 
-            AnimatedImageExtractor.LogFrames(url, 10, LogWriter.Application);
+            AnimatedImageExtractor.LogFrames(animation.GetAnimatedImage()?.Frames, 10, LogWriter.Application);
         }
 
         private void SelectComboBox_SelectedItemChanged(object? sender, EventArgs e)
@@ -188,26 +205,19 @@ namespace ControlsSample
                     }
                     else
                     {
-
+                        App.Log($"Loaded animation from url: {item.Url}");
                     }
                 }
                 else
-                    if (item.AnimatedImageSet is not null)
+                    if (item.AnimatedImage is not null)
                     {
-                        animation.IsAnimationScaled = false;
-
-                        animation.AnimatedImage = item.AnimatedImageSet.GetImage(ScaleFactor);
+                        animation.IsAnimationScaled = item.AnimatedImage.AnimatedImageSet is null;
+                        animation.AnimatedImage = item.AnimatedImage;
                     }
                     else
-                        if (item.AnimatedImage is not null)
-                        {
-                            animation.IsAnimationScaled = true;
-                            animation.AnimatedImage = item.AnimatedImage;
-                        }
-                        else
-                        {
-                            App.Log($"No animation source for item: {item.Text}");
-                        }
+                    {
+                        App.Log($"No animation source for item: {item.Text}");
+                    }
 
                 animation.Play();
             }

@@ -6,7 +6,7 @@ using Alternet.Drawing;
 
 namespace ControlsSample
 {
-    internal partial class ListBoxPage : Panel
+    public partial class ListBoxPage : Panel
     {
         private static int newItemIndex = 0;
 
@@ -40,14 +40,13 @@ namespace ControlsSample
 
         public bool FindIgnoreCase { get; set; } = true;
 
-        private void AddDefaultItems(StdListBox control)
+        private void AddDefaultItems(XListBox control)
         {
             GenericStrings.AddTenRows(ActionUtils.ToAction<string>(control.Add));
         }
 
         private void EditorButton_Click(object? sender, System.EventArgs e)
         {
-            listBox.EditItemsWithListEditor();
         }
 
         public static int GenItemIndex()
@@ -76,7 +75,7 @@ namespace ControlsSample
             return $"{GenericStrings.Item} id({GenItemIndex()})";
         }
 
-        public static void AddManyItems(StdListBox listBox)
+        public static void AddManyItems(XListBox listBox)
         {
             listBox.BeginUpdate();
             try

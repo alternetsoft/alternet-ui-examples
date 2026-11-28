@@ -18,9 +18,9 @@ namespace PropertyGridSample
 
         public static void InitStdButton(object control)
         {
-            if (control is not StdButton button)
+            if (control is not XButton button)
                 return;
-            button.Text = "StdButton";
+            button.Text = "XButton";
             button.Click += LogClick;
             button.StateImages = GetButtonImages(button);
             button.SetImageMargins(5);
@@ -34,7 +34,7 @@ namespace PropertyGridSample
             {
                 button.IsMouseOverChanged += (s, e) =>
                 {
-                    App.Log($"StdButton.IsMouseOver changed to [{button.IsMouseOver}]");
+                    App.Log($"XButton.IsMouseOver changed to [{button.IsMouseOver}]");
                 };
             }
 
@@ -42,7 +42,7 @@ namespace PropertyGridSample
             {
                 button.VisualStateChanged += (s, e) =>
                 {
-                    App.Log($"StdButton.VisualState changed to [{button.VisualState}]");
+                    App.Log($"XButton.VisualState changed to [{button.VisualState}]");
                 };
             }
         }
@@ -69,6 +69,25 @@ namespace PropertyGridSample
             button.Value = Color.Red;
             button.UseTheme = SpeedButton.KnownTheme.StaticBorder;
             button.Click += LogClick;
+        }
+
+        public static void InitSpeedButtonWithListPopup(object control)
+        {
+            if (control is not SpeedButtonWithListPopup button)
+                return;
+            button.Items.AddRange([ "First Item", "Second Item", "Third Item", "Fourth Item", "Fifth Item" ]);
+            button.Value = "Second Item";
+        }
+
+        public static void InitSnoozeSpeedButton(object control)
+        {
+            if (control is not SnoozeSpeedButton button)
+                return;
+            button.HorizontalAlignment = HorizontalAlignment.Left;
+            button.DropDownAccepted += (s, e) =>
+            {
+                App.Log($"SnoozeSpeedButton.DropDownAccepted: {button.Value}");
+            };
         }
 
         public static void InitSpeedButton(object control)

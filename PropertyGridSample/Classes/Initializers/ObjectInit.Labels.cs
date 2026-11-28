@@ -15,7 +15,7 @@ namespace PropertyGridSample
             label.ParentForeColor = false;
             label.Text = "GenericLabel";
             label.HorizontalAlignment = HorizontalAlignment.Left;
-            label.ForegroundColor = LightDarkColors.Blue;
+            label.ForegroundColor = ThemedColors.Blue;
             label.MnemonicCharIndex = 3;
             label.ImageVisible = true;
             label.TextAlignment = HVAlignment.Center;
@@ -23,7 +23,7 @@ namespace PropertyGridSample
             label.DisabledImage = DefaultImage.ToGrayScale();
             label.SuggestedSize = (300, 300);
 
-            SetBackgrounds(label);
+            SetBackgroundsNew(label);
 
             label.Borders ??= new();
             var border = BorderSettings.Default.Clone();
@@ -35,13 +35,21 @@ namespace PropertyGridSample
             label.Borders.SetAll(border);
             label.Borders.SetObject(doubleBorder, VisualControlState.Hovered);
 
-            var colors = new FontAndColor(Color.Black, null, AbstractControl.DefaultFont.AsBold);
+            var colors = new FontAndColor(DefaultColors.ControlForeColor, null, AbstractControl.DefaultFont.AsBold);
 
             label.StateObjects ??= new();
             label.StateObjects.Colors ??= new();
             label.StateObjects.Colors.SetObject(colors, VisualControlState.Hovered);
 
             label.PerformLayoutAndInvalidate();
+        }
+
+        public static void InitTextRendererControl(object control)
+        {
+            if (control is not TextRendererControl textRendererControl)
+                return;
+            textRendererControl.Text = DemoUtils.LoremIpsumSmall;
+            textRendererControl.MinHeight = 300;
         }
 
         public static void InitGenericLabel(object control)
@@ -97,15 +105,6 @@ namespace PropertyGridSample
         {
             if (control is not LabelAndButton label)
                 return;
-            label.Text = "This is text";
-            label.HorizontalAlignment = HorizontalAlignment.Left;
-        }
-
-        public static void InitGenericWrappedTextControl(object control)
-        {
-            if (control is not GenericWrappedTextControl label)
-                return;
-            label.TextWrapping = TextWrapping.Word;
             label.Text = "This is text";
             label.HorizontalAlignment = HorizontalAlignment.Left;
         }

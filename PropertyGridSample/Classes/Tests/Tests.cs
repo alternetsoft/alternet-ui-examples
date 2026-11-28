@@ -28,7 +28,7 @@ namespace PropertyGridSample
         void AddControlAction<T>(string title, Action<T> action)
             where T : AbstractControl
         {
-            PropertyGrid.AddSimpleAction<T>(title, () =>
+            PropertyGridUtils.AddSimpleAction<T>(title, () =>
             {
                 var selectedControl = GetSelectedControl<T>();
                 if (selectedControl is null)
@@ -44,21 +44,23 @@ namespace PropertyGridSample
                 return;
             alreadyRegistered = true;
 
-            InitTestsToolBar();
-            InitTestsTextBoxAndButton();
-            InitTestsTextBox();
-            InitTestsPictureBox();
-            InitTestsListBox();
-            InitTestsStdTreeView();
             InitTestsButton();
-            InitTestsSpeedButton();
-            InitTestsTabControl();
-            InitTestsSlider();
+            InitTestsDateTime();
             InitTestsLabel();
+            InitTestsListBox();
             InitTestsPanel();
+            InitTestsPictureBox();
+            InitTestsScrollBar();
             InitTestsShapeControl();
+            InitTestsSlider();
+            InitTestsSpeedButton();
+            InitTestsXTreeView();
+            InitTestsTabControl();
+            InitTestsTextBox();
+            InitTestsTextBoxAndButton();
+            InitTestsToolBar();
 
-            PropertyGrid.AddSimpleAction<PanelOkCancelButtons>("Reorder buttons", ReorderButtonsTest);
+            PropertyGridUtils.AddSimpleAction<PanelOkCancelButtons>("Reorder buttons", ReorderButtonsTest);
         }
 
         void InitTestsShapeControl()
@@ -87,6 +89,39 @@ namespace PropertyGridSample
             });
         }
 
+        void InitTestsDateTime()
+        {
+            AddControlAction<DateTimeIntervalPicker>("Kind = Date", (c) =>
+            {
+                c.Kind = DateTimePickerKind.Date;
+            });
+
+            AddControlAction<DateTimeIntervalPicker>("Kind = Time", (c) =>
+            {
+                c.Kind = DateTimePickerKind.Time;
+            });
+
+            AddControlAction<DateTimeIntervalPicker>("Kind = DateTime", (c) =>
+            {
+                c.Kind = DateTimePickerKind.DateTime;
+            });
+
+            AddControlAction<DateTimePicker>("Kind = Date", (c) =>
+            {
+                c.Kind = DateTimePickerKind.Date;
+            });
+
+            AddControlAction<DateTimePicker>("Kind = Time", (c) =>
+            {
+                c.Kind = DateTimePickerKind.Time;
+            });
+
+            AddControlAction<DateTimePicker>("Kind = DateTime", (c) =>
+            {
+                c.Kind = DateTimePickerKind.DateTime;
+            });
+        }
+
         void InitTestsPanel()
         {
             AddControlAction<Panel>("Add Paint event", (c) =>
@@ -97,6 +132,11 @@ namespace PropertyGridSample
                 };
 
                 c.Refresh();
+            });
+
+            AddControlAction<ScrollableCalendarItemPicker>("Scroll to beginning", (c) =>
+            {
+                c.DoActionScrollToFirstLine();
             });
         }
 
@@ -114,7 +154,7 @@ namespace PropertyGridSample
 
             AddControlAction<Label>("Set LoremIpsum", (c) =>
             {
-                c.Text = ObjectInit.LoremIpsum;
+                c.Text = DemoUtils.LoremIpsum;
                 c.WordWrap = true;
             });
 
@@ -137,8 +177,8 @@ namespace PropertyGridSample
                         {
                                 new ("Complex", FontStyle.Regular, Color.Black, Color.Gray),
                                 new (" ", FontStyle.Regular),
-                                new ("formatted ", FontStyle.Bold, LightDarkColors.Red),
-                                new ("label", FontStyle.Underline, LightDarkColors.Green),
+                                new ("formatted ", FontStyle.Bold, ThemedColors.Red.GetColor(c)),
+                                new ("label", FontStyle.Underline, ThemedColors.Green.GetColor(c)),
                         };
                     }
                 }
@@ -149,21 +189,16 @@ namespace PropertyGridSample
                 }
 
             });
-
-            AddControlAction<GenericWrappedTextControl>("Set LoremIpsum", (c) =>
-            {
-                c.Text = ObjectInit.LoremIpsum;
-            });
         }
 
         internal void InitTestsSlider()
         {
-            AddControlAction<StdSlider>("SetSpacerColor", (c) =>
+            AddControlAction<XSlider>("SetSpacerColor", (c) =>
             {
-                c.SetSpacerColor(LightDarkColors.Red);
+                c.SetSpacerColor(ThemedColors.Red);
             });
 
-            AddControlAction<StdSlider>("SetSliderRange(50,120)", (s) =>
+            AddControlAction<XSlider>("SetSliderRange(50,120)", (s) =>
             {
                 s.Minimum = 50;
                 s.Maximum = 120;
@@ -172,6 +207,11 @@ namespace PropertyGridSample
 
         internal void InitTestsTabControl()
         {
+            AddControlAction<TabControl>("Hide Bottom Tab Header Outer Button Borders", (c) =>
+            {
+                c.HideBottomTabHeaderOuterButtonBorders();
+            });
+
             AddControlAction<CardPanelHeader>("Apply Default Theme", (c) =>
             {
                 c.ApplyKnownTheme(CardPanelHeader.KnownTheme.Default);
@@ -217,15 +257,50 @@ namespace PropertyGridSample
 
         internal void InitTestsButton()
         {
-            AddControlAction<StdButton>("Set Command", (c) =>
+            AddControlAction<XButton>("Set Command", (c) =>
             {
                 c.Command = NamedCommands.CommandAppLog;
                 c.CommandParameter = "Button.Command executed";
+            });
+
+            AddControlAction<XButton>("Set SvgImage", (c) =>
+            {
+                c.Image = null;
+                c.SvgImage = KnownSvgImages.ImgHourglass;
+            });
+        }
+
+        internal void InitTestsScrollBar()
+        {
+            AddControlAction<XScrollBar>("Toggle arrows", (c) =>
+            {
+                c.ArrowsVisible = !c.ArrowsVisible;
+                c.Invalidate();
+            });
+
+            AddControlAction<XScrollBar>("Set auto theme", (c) =>
+            {
+                c.ColorMode = null;
+            });
+
+            AddControlAction<XScrollBar>("Set dark theme", (c) =>
+            {
+                c.ColorMode = ControlColorMode.Dark;
+            });
+
+            AddControlAction<XScrollBar>("Set light theme", (c) =>
+            {
+                c.ColorMode = ControlColorMode.Light;
             });
         }
 
         internal void InitTestsSpeedButton()
         {
+            AddControlAction<SpeedButton>("Configure as Link Label", (c) =>
+            {
+                c.ConfigureAsLinkLabel();
+            });
+
             AddControlAction<SpeedButton>("Set Icon as Image", (c) =>
             {
                 c.SetIconAsImage(KnownIcons.Default);
@@ -282,6 +357,10 @@ namespace PropertyGridSample
                 c.EmptyText = "No items in the list";
             });
 
+            AddControlAction<VirtualListBox>("Init thin scroll bars", (c) =>
+            {
+                c.Interior.SetThinScrollBars();
+            });
 
             AddControlAction<VirtualListBox>("Show simple tooltip", (c) =>
             {
@@ -312,8 +391,8 @@ namespace PropertyGridSample
                 {
                     Text = "Overlay text",
                     Location = (10, 10),
-                    TextColor = Color.Red,
-                    BackColor = Color.FromArgb(128, Color.Yellow),
+                    TextColor = new(Color.Red),
+                    BackColor = new(Color.FromArgb(128, Color.Yellow)),
                     Font = c.Font,
                 };
 
@@ -338,30 +417,55 @@ namespace PropertyGridSample
                 ObjectInit.AddManyItems(c);
             });
 
-            AddControlAction<StdCheckListBox>("Recreate Native Window", (c) =>
+            AddControlAction<VirtualListBox>("Clear", (c) =>
+            {
+                c.RemoveAll();
+            });
+
+            AddControlAction<VirtualListBox>("Add item with NewLineWrap=true", (c) =>
+            {
+                ListControlItem item = new(DemoUtils.LoremIpsumWithSingleNewLines);
+                item.NewLineWrap = true;
+                c.Add(item);
+            });
+
+            AddControlAction<VirtualListBox>("Add item with WordWrap=true", (c) =>
+            {
+                ListControlItem item = new(DemoUtils.LoremIpsumWithSingleNewLines);
+                item.WordWrap = true;
+                c.Add(item);
+            });
+
+            AddControlAction<VirtualListBox>("Add item WordWrap=true, MaxLines=3", (c) =>
+            {
+                ListControlItem item = new(DemoUtils.LoremIpsumWithSingleNewLines);
+                item.WordWrap = true;
+                item.MaxLines = 3;
+                c.Add(item);
+            });
+
+            AddControlAction<XCheckListBox>("Recreate Native Window", (c) =>
             {
                 c.Handler.RecreateWindow();
             });
 
-            AddControlAction<StdListBox>("Recreate Native Window", (c) =>
+            AddControlAction<XListBox>("Recreate Native Window", (c) =>
             {
                 c.Handler.RecreateWindow();
-            });
-
-            AddControlAction<VirtualListBox>("Set dark theme", (c) =>
-            {
-                c.SetColorThemeToDark();
-            });
-
-            AddControlAction<VirtualListBox>("Reset theme", (c) =>
-            {
-                c.SetColorThemeToDefault();
             });
 
             AddControlAction<ColorListBox>("Set system colors", (c) =>
             {
                 c.RemoveAll();
                 c.AddColors([KnownColorCategory.System], false);
+            });
+
+            AddControlAction<ColorListBox>("Show Collection Editor", (c) =>
+            {
+                var source = new ListEditSourceForListBox();
+                source.Instance = c;
+
+                WindowCollectionEditor.ShowCollectionEditor(source);
             });
         }
 
@@ -540,33 +644,6 @@ namespace PropertyGridSample
             return result;
         }
 
-        internal static void TestColorVariant()
-        {
-            static Color Fn(Color color)
-            {
-                static void DebugWriteColor(string label, Color c)
-                {
-                    Debug.WriteLine(label+" " + c.NameAndARGBValue);
-                }
-
-                var variant = PropertyGrid.CreateVariant();
-                variant.AsColor = color;
-                var result = variant.AsColor;
-
-                Debug.WriteLine("====");
-                DebugWriteColor("Color", color);
-                Debug.WriteLine("Variant ValueType: " + variant.ValueType);
-                DebugWriteColor("Result", result);
-                Debug.WriteLine("====");
-
-                return result;
-            }
-
-            Fn(Color.Red);
-            Fn(SystemColors.ButtonFace);
-            Fn(Color.FloralWhite);            
-        }
-
         internal static void TestIsNullableClass()
         {
 #pragma warning disable
@@ -574,43 +651,6 @@ namespace PropertyGridSample
             var fontNullableInfo =
                 AssemblyUtils.GetPropInfo(NullableProps.Default, "AsFontN")!.PropertyType;
 #pragma warning restore
-        }
-
-        internal void TestLong()
-        {
-            IPropertyGridVariant variant = PropertyGrid.CreateVariant();
-
-            long minLong = long.MinValue;
-            long maxLong = long.MaxValue;
-            ulong minULong = ulong.MinValue;
-            ulong maxULong = ulong.MaxValue;
-
-            variant.AsLong = minLong;
-            long minLong2 = variant.AsLong;
-
-            variant.AsLong = maxLong;
-            long maxLong2 = variant.AsLong;
-
-            variant.AsULong = minULong;
-            ulong minULong2 = variant.AsULong;
-
-            variant.AsULong = maxULong;
-            ulong maxULong2 = variant.AsULong;
-
-            App.Log($"{minLong} - {minLong2}");
-            App.Log($"{maxLong} - {maxLong2}");
-            App.Log($"{minULong} - {minULong2}");
-            App.Log($"{maxULong} - {maxULong2}");
-
-            variant.AsBool = true;
-
-            variant.AsLong = 150;
-
-            variant.AsDateTime = DateTime.Now;
-
-            variant.AsDouble = 18;
-
-            variant.AsString = "hello";
         }
     }
 }

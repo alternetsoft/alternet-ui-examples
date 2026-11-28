@@ -5,7 +5,7 @@ using Alternet.UI;
 namespace ControlsSample
 {
     [IsCsLocalized(true)]
-    internal partial class CheckBoxesPage : Panel
+    public partial class CheckBoxesPage : Panel
     {
         public CheckBoxesPage()
         {
@@ -98,8 +98,8 @@ namespace ControlsSample
 
         private void AlignRightCheckBox_CheckedChanged(object? sender, EventArgs e)
         {
-            checkBox.AlignRight = alignRightCheckBox.IsChecked;
-            App.Log($"CheckBox.AlignRight = {checkBox.AlignRight}");
+            checkBox.IsCheckRightAligned = alignRightCheckBox.IsChecked;
+            App.Log($"CheckBox.IsCheckRightAligned = {checkBox.IsCheckRightAligned}");
         }
 
         private void ThreeStatesCheckBox_CheckedChanged(object? sender, EventArgs e)

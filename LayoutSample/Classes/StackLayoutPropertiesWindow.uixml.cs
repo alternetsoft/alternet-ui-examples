@@ -10,7 +10,7 @@ namespace LayoutSample
         private readonly AlignmentControl containerAlignmentControl;
         private readonly VerticalStackPanel dockedSettings = new();
         
-        private readonly StdListBox dockedControl = new()
+        private readonly XListBox dockedControl = new()
         {
             Dock = DockStyle.Left,
             MinWidth = 150,
@@ -51,14 +51,14 @@ namespace LayoutSample
 
             subjectPanel.LayoutFlags |= LayoutFlags.UseMarginsWhenDock;
 
-            dockedEdit.Items.Add(new("Left", DockStyle.Left));
-            dockedEdit.Items.Add(new("Top", DockStyle.Top));
-            dockedEdit.Items.Add(new("Right", DockStyle.Right));
-            dockedEdit.Items.Add(new("Bottom", DockStyle.Bottom));
-            dockedEdit.Items.Add(new("LeftAutoSize", DockStyle.LeftAutoSize));
-            dockedEdit.Items.Add(new("TopAutoSize", DockStyle.TopAutoSize));
-            dockedEdit.Items.Add(new("RightAutoSize", DockStyle.RightAutoSize));
-            dockedEdit.Items.Add(new("BottomAutoSize", DockStyle.BottomAutoSize));
+            dockedEdit.ListItems.Add(new("Left", DockStyle.Left));
+            dockedEdit.ListItems.Add(new("Top", DockStyle.Top));
+            dockedEdit.ListItems.Add(new("Right", DockStyle.Right));
+            dockedEdit.ListItems.Add(new("Bottom", DockStyle.Bottom));
+            dockedEdit.ListItems.Add(new("LeftAutoSize", DockStyle.LeftAutoSize));
+            dockedEdit.ListItems.Add(new("TopAutoSize", DockStyle.TopAutoSize));
+            dockedEdit.ListItems.Add(new("RightAutoSize", DockStyle.RightAutoSize));
+            dockedEdit.ListItems.Add(new("BottomAutoSize", DockStyle.BottomAutoSize));
             dockedEdit.Value = DockStyle.Left;
             dockedEdit.ValueChanged += DockedEdit_SelectedItemChanged;
 
@@ -135,7 +135,7 @@ namespace LayoutSample
         {
             if (subjectPanel == null)
                 return;
-            if(sender is not StdCheckBox checkBox)
+            if(sender is not XCheckBox checkBox)
                 return;
 
             subjectPanel.Orientation = checkBox.IsChecked

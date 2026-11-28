@@ -6,7 +6,7 @@ using Alternet.UI;
 
 namespace ControlsSample
 {
-    internal partial class ToolTipPage : Panel
+    public partial class ToolTipPage : Panel
     {
         private static ImageSet? customImage;
         private static ImageSet? largeImage;
@@ -92,7 +92,7 @@ namespace ControlsSample
             toolTip.VerticalAlignment = VerticalAlignment.Fill;
 
             toolTip.ParentBackColor = false;
-            toolTip.BackgroundColor = SystemColors.Window;
+            toolTip.BackgroundColor = ThemedColors.Window;
 
             toolTip.Parent = tooltipPreview;
             toolTip.ShowDebugRectangleAtCenter = false;
@@ -136,14 +136,6 @@ namespace ControlsSample
                 toolTip.HideToolTip();
                 toolTip.RealFont.ResetSkiaFont();
                 ShowToolTipButton_Click(this, EventArgs.Empty);
-            });
-
-            popup.Add("Show SkiaSharp Font defaults", () =>
-            {
-                SkiaFontSettings.ShowFontSettingsDialog(() =>
-                {
-                    toolTip.HideToolTip();
-                });
             });
 
             popup.Add("Set ToolTip container back to green", () =>
@@ -218,21 +210,14 @@ namespace ControlsSample
                 }
             };
 
-            otherSchemeCheckBox.IsEnabled = false;
-            otherSchemeCheckBox.CheckedChanged += (s, e) =>
-            {
-                var isDark = otherSchemeCheckBox.IsChecked ? !IsDarkBackground : IsDarkBackground;
-
-                toolTip.BackgroundColor = isDark ? (44, 44, 44) : Color.White;
-                toolTip.HideToolTip();
-                ShowToolTipButton_Click(null, EventArgs.Empty);
-            };
-
             RunWhenIdle(() =>
             {
                 ShowToolTipButton_Click(this, EventArgs.Empty);
 
-                toolTip.ToolTipVisibleChanged += (s, e) =>
+                toolTip.ToolTipVisibleChanged -= LogToolTipVisible;
+                toolTip.ToolTipVisibleChanged += LogToolTipVisible;
+
+                void LogToolTipVisible(object? s, EventArgs e)
                 {
                     var prefix = "ToolTip.Visible =";
                     App.LogReplace($"{prefix} {toolTip.ToolTipVisible}", prefix);
@@ -293,7 +278,7 @@ namespace ControlsSample
         {
             if (toolTip is null)
                 return;
-            toolTip.OnlyImage(LargeImageSet).SetToolTipBackgroundColor(Color.ForestGreen).PostShowToolTip();
+            toolTip.OnlyImage(LargeImageSet).SetToolTipBackgroundColor(ExactColors.ForestGreen).PostShowToolTip();
         }
 
         public static void ShowWithBoldText(IRichToolTip? toolTip, AbstractControl? templateParent)
@@ -312,12 +297,12 @@ namespace ControlsSample
                 "bold",
                 " fragment",
                 new FontAndColor(
-                    Color.Red,
-                    Color.LightGoldenrodYellow,
+                    ExactColors.Red,
+                    ExactColors.LightGoldenrodYellow,
                     Control.DefaultFont.Scaled(1.5f)));
 
             controlTemplate.ParentBackColor = false;
-            controlTemplate.BackColor = Color.Transparent;
+            controlTemplate.BackgroundColor = ExactColors.Transparent;
             controlTemplate.Parent = parent;
             controlTemplate.SetSizeToContent();
 
@@ -327,9 +312,9 @@ namespace ControlsSample
         private void ToolTipLabel_Click(object? sender, EventArgs e)
         {
             App.Log("ToolTipLabel_Click");
-            tooltipPreview.BackgroundColor = Color.White;
+            tooltipPreview.BackgroundColor = ExactColors.White;
             toolTipLabel.Text = string.Empty;
-            toolTipLabel.BackgroundColor = Color.White;
+            toolTipLabel.BackgroundColor = ExactColors.White;
         }
 
         private void ResetTitleButton_Click(object? sender, EventArgs e)
@@ -342,7 +327,7 @@ namespace ControlsSample
             ToggleText(tooltipMessageTextBox, "This is sample text");
         }
 
-        private void ToggleText(TextBox textBox, string text)
+        private void ToggleText(AbstractControl textBox, string text)
         {
             toolTip.DoInsideUpdate(() =>
             {
@@ -350,7 +335,7 @@ namespace ControlsSample
                     textBox.Text = text;
                 else
                     if (textBox.Text == text)
-                        textBox.Text = PropertyGridSample.ObjectInit.LoremIpsum;
+                        textBox.Text = DemoUtils.LoremIpsum;
                     else
                         textBox.Text = string.Empty;
                 ShowToolTipButton_Click(this, EventArgs.Empty);
@@ -368,13 +353,13 @@ namespace ControlsSample
 
             LogUtils.LogColor(
                 "SystemSettings.Info",
-                new(SystemSettings.GetColor(KnownSystemColor.Info)));
+                new Color(SystemSettings.GetColor(KnownSystemColor.Info)));
 
             LogUtils.LogColor("InfoText", SystemColors.InfoText);
 
             LogUtils.LogColor(
                 "SystemSettings.InfoText",
-                new(SystemSettings.GetColor(KnownSystemColor.InfoText)));
+                new Color(SystemSettings.GetColor(KnownSystemColor.InfoText)));
 
             LogUtils.LogColor("BkColor", RealBackgroundColor);
             LogUtils.LogColor("FgColor", RealForegroundColor);
@@ -384,7 +369,7 @@ namespace ControlsSample
         {
             LoadImages();
             showMethod = ShowImageButton_Click;
-            toolTip.OnlyImage(largeImage).SetToolTipBackgroundColor(Color.ForestGreen).ShowToolTip();
+            toolTip.OnlyImage(largeImage).SetToolTipBackgroundColor(ExactColors.ForestGreen).ShowToolTip();
         }
 
         private static void LoadImages()
@@ -453,17 +438,7 @@ namespace ControlsSample
                     toolTip.ShowToolTip();
                 }
 
-                if (otherSchemeCheckBox.IsChecked)
-                {
-                    LightDarkColor.DoInsideTempIsDarkOverride(!IsDarkBackground, () =>
-                    {
-                        PrivateShow();
-                    });
-                }
-                else
-                {
-                    PrivateShow();
-                }
+                PrivateShow();
             }
 
         }

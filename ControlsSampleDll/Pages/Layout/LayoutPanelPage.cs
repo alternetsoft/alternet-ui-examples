@@ -8,7 +8,7 @@ using System.ComponentModel;
 
 namespace ControlsSample
 {
-    internal partial class LayoutPanelPage : StackPanel
+    public partial class LayoutPanelPage : StackPanel
     {
         static LayoutPanelPage()
         {
@@ -33,7 +33,7 @@ namespace ControlsSample
 
             static AbstractControl Create(params string[] items)
             {
-                StdListBox listBox = new()
+                XListBox listBox = new()
                 {
                 };
 

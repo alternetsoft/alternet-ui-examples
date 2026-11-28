@@ -4,7 +4,7 @@
   <PropertyGroup>
     <NuGetAuditMode>direct</NuGetAuditMode>
     <Platforms>AnyCPU</Platforms>
-    <LangVersion>12.0</LangVersion>
+    <LangVersion>14.0</LangVersion>
     <Nullable>enable</Nullable>
     <UseStyleCop>false</UseStyleCop>
     <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
@@ -14,6 +14,8 @@
   </PropertyGroup>
   <ItemGroup>
     <None Remove="ControlsSample.Dark.bat" />
+    <None Remove="*.bat" />
+    <None Remove="*.sh" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="Alternet.Demo.Run.sh">
@@ -22,6 +24,17 @@
     <Content Include="ControlsSample.Dark.bat">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\PropertyGridSample\Classes\**\*.cs">
+      <Link>Links\PropertyGridSample\%(RecursiveDir)/%(FileName)%(Extension)</Link>
+    </Compile>
+    <UIXml Include="..\PropertyGridSample\Classes\**\*.uixml">
+      <Link>Links\PropertyGridSample\%(RecursiveDir)/%(FileName)%(Extension)</Link>
+    </UIXml>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\CommonData\GlobalUsing.cs" Link="GlobalUsing.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\ControlsSampleDll\ControlsSampleDll.csproj" />
@@ -35,8 +48,11 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
   </ItemGroup>
+  <ItemGroup>
+    <Folder Include="Links\" />
+  </ItemGroup>
   <Import Project="$(SignToolPath)" Condition="Exists('$(SignToolPath)')" />
   <ItemGroup>
-    <PackageReference Include="Alternet.UI" Version="1.1.0" />
+    <PackageReference Include="Alternet.UI" Version="1.2.3" />
   </ItemGroup>
 </Project>

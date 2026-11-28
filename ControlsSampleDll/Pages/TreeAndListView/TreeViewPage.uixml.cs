@@ -7,11 +7,12 @@ using Alternet.Drawing;
 
 namespace ControlsSample
 {
-    internal partial class TreeViewPage : Panel
+    public partial class TreeViewPage : Panel
     {
         private readonly PopupTreeView popupTreeView = new();
         private int suppressExpandEvents = 0;
         private int newItemIndex = 0;
+        private ContextMenu? exampleContextMenu;
 
         public TreeViewPage()
         {
@@ -27,7 +28,7 @@ namespace ControlsSample
                     focusLastItemButton,
                     modifyLastItemButton).MinWidth(150);
 
-                var imageLists = DemoResourceLoader.LoadImageLists();
+                var imageLists = DemoResourceLoader.LoadImageLists(generic: true);
 
                 if (App.SafeWindow.UseSmallImages)
                 {
@@ -43,7 +44,7 @@ namespace ControlsSample
                 AddDefaultItems();
                 SetCustomColors();
 
-                PropertyGridSample.ObjectInit.AddItems(popupTreeView.MainControl, 10);
+                DemoUtils.AddItems(popupTreeView.MainControl, 10);
                 popupTreeView.AfterHide += PopupTreeView_AfterHide;
             }
 
@@ -52,16 +53,12 @@ namespace ControlsSample
 
             pageControl.FirstPage?.ContextMenuStrip.Add("Assign sample menu items to tree view", () =>
             {
-                var menu = new MenuSample.ExampleContextMenu();
-
-                var popupTreeView = treeView.FirstChildOfType<InnerPopupTreeView>();
-                if (popupTreeView is null)
-                {
-                    popupTreeView = new();
-                    popupTreeView.SetItemSource(menu, setStyle: true);
-                }
-
-                popupTreeView.ShowInContainer(treeView, null, HVDropDownAlignment.Center);
+                exampleContextMenu ??= new MenuSample.ExampleContextMenu();
+                InnerPopupTreeView.ShowInContainer(
+                    exampleContextMenu,
+                    treeView.ListBox,
+                    null,
+                    HVDropDownAlignment.Center);
             });
 
             pageControl.FirstPage?.ContextMenuStrip.Add("Show linear index", () =>
@@ -139,8 +136,8 @@ namespace ControlsSample
             item.IsBold = true;
 
             item = treeView.Items[4];
-            item.ForegroundColor = Color.Gold;
-            item.BackgroundColor = Color.DarkOliveGreen;
+            item.ForegroundColor = ExactColors.Gold;
+            item.BackgroundColor = ExactColors.DarkOliveGreen;
             item.Text = "Item with custom colors";
         }
 
@@ -152,7 +149,7 @@ namespace ControlsSample
                 AddItems(treeView, 5);
                 treeView.AddSeparator();
 
-                PropertyGridSample.ObjectInit.AddDefaultOwnerDrawItemsForTreeView(
+                DemoUtils.AddDefaultOwnerDrawItemsForTreeView(
                 treeView,
                 item =>
                 {
@@ -178,7 +175,7 @@ namespace ControlsSample
             return newItemIndex;
         }
 
-        private void AddItems(StdTreeView tree, int count)
+        private void AddItems(XTreeView tree, int count)
         {
             treeView.BeginUpdate();
             try

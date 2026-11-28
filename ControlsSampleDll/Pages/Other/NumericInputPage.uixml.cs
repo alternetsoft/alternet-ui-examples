@@ -5,9 +5,10 @@ using Alternet.UI;
 
 namespace ControlsSample
 {
-    internal partial class NumericInputPage : Panel
+    public partial class NumericInputPage : Panel
     {
         private readonly PopupCalculator popupCalculator = new();
+        private readonly PopupPinCodePicker popupPinCodePicker = new();
 
         static NumericInputPage()
         {
@@ -16,15 +17,6 @@ namespace ControlsSample
         public NumericInputPage()
         {
             InitializeComponent();
-
-            calcPanel.Click += (s, e) =>
-            {
-                if (!Keyboard.IsAltShiftPressed)
-                    return;
-
-                calculator.ParentBackColor = false;
-                calcPanel.BackColor = SystemColors.Window;
-            };
 
             intPicker2.SetPlusMinusImages(KnownButton.TextBoxUp, KnownButton.TextBoxDown);
             intPicker3.SetPlusMinusImages(KnownSvgImages.ImgAngleUp, KnownSvgImages.ImgAngleDown);
@@ -41,6 +33,32 @@ namespace ControlsSample
             {
                 popupCalculator.ShowPopup(showPopupButton);
             };
+
+            calcSettings.AddInput("Show display", calculator, nameof(calculator.IsDisplayVisible));
+            calcSettings.AddInput("Show operator buttons", calculator, nameof(calculator.ShowOperatorButtons));
+            calcSettings.AddInput("Show parenthesis buttons", calculator, nameof(calculator.ShowParenthesisButtons));
+            calcSettings.AddInput("Show clear button", calculator, nameof(calculator.ShowClearButton));
+            calcSettings.AddInput("Show toggle sign button", calculator, nameof(calculator.ShowToggleSignButton));
+            calcSettings.AddInput("Show decimal point button", calculator, nameof(calculator.ShowDecimalPointButton));
+            calcSettings.AddInput("Show clear last button", calculator, nameof(calculator.ShowClearLastButton));
+
+            pinCodePickerSettings.AddInput("Show display", pinCodePicker, nameof(pinCodePicker.IsDisplayVisible));
+            pinCodePickerSettings.AddInput("Show as password", pinCodePicker, nameof(pinCodePicker.IsPasswordDisplay));
+            pinCodePickerSettings.AddSpacer();
+
+            var showPopupPickerItem = pinCodePickerSettings.AddButton("Show popup");
+
+            showPopupPickerItem.WithEditor((b) =>
+            {
+                b.HorizontalAlignment = HorizontalAlignment.Left;
+
+                b.Click += (s, e) =>
+                {
+                    popupPinCodePicker.ShowPopup(b);
+                };
+            });
+
+            ControlUtils.AddContextMenuItemsForThemeSelection(calculator);
         }
 
         private void PopupListBox_AfterHide(object? sender, EventArgs e)
@@ -51,7 +69,7 @@ namespace ControlsSample
 
         private void IntPicker_ValueChanged(object? sender, EventArgs e)
         {
-            App.LogNameValueReplace("IntPicker.ValueChanged", (sender as IntPicker)?.Value);
+            App.LogNameValueReplace("IntPicker.ValueChanged", (sender as XIntPicker)?.Value);
         }
 
         private void NumericUpDown_ValueChanged(object? sender, EventArgs e)
@@ -67,7 +85,7 @@ namespace ControlsSample
         {
             numericUpDownsPanel.ForEachChild<NumericUpDown>(
                 (x) => { x.IncrementValue(value); });
-            numericUpDownsPanel.ForEachChild<IntPicker>(
+            numericUpDownsPanel.ForEachChild<XIntPicker>(
                 (x) => { x.IncrementValue(value); });
         }
 

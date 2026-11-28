@@ -6,7 +6,7 @@ using Alternet.UI;
 namespace ControlsSample
 {
     [IsCsLocalized(true)]
-    internal partial class CheckListBoxPage : Panel
+    public partial class CheckListBoxPage : Panel
     {
         public CheckListBoxPage()
         {
@@ -77,7 +77,6 @@ namespace ControlsSample
 
         private void EditorButton_Click(object? sender, System.EventArgs e)
         {
-            checkListBox.EditItemsWithListEditor();
         }
 
         private void CheckListBox_MouseLeftButtonDown(

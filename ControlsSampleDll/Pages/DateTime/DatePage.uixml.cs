@@ -1,15 +1,18 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 
 using Alternet.UI;
 
 namespace ControlsSample
 {
-    internal partial class DatePage : Panel
+    public partial class DatePage : Panel
     {
-        private string?[] dateFormats = new[]
+        private readonly string?[] dateFormats = new[]
         {
             null,           // Default format
+            "d",            // Short date pattern
+            "D",            // Long date pattern
             "M/d/yyyy",     // 4/5/2017
             "M/d/yy",       // 4/5/17
             "MM/dd/yy",     // 04/05/17
@@ -19,33 +22,38 @@ namespace ControlsSample
             "dd-MMM-yy",     // 05-Apr-17,
         };
 
-        private ContextMenu dateFormatContextMenu;
+        private readonly ContextMenu dateFormatContextMenu;
 
         public DatePage()
         {
             InitializeComponent();
 
-            tabControl2.MinSizeGrowMode = WindowSizeToContentMode.Width;
+            tabControl2.HorizontalAlignment = HorizontalAlignment.Fill;
+            tabControl2.VerticalAlignment = VerticalAlignment.Fill;
 
             datePicker.Value = DateTime.Now;
 
             dateFormatContextMenu = CreateDateFormatContextMenu();
             buttonDateFormats.DropDownMenu = dateFormatContextMenu;
-
-            buttonClearDate.Click += (s, e) =>
-            {
-                datePicker.Value = null;
-            };
         }
 
         public ContextMenu CreateDateFormatContextMenu()
         {
             var contextMenu = new ContextMenu();
+
+            List<string> addedFormats = new ();
+
             foreach (var format in dateFormats)
             {
+                var s = DateTime.Now.ToString(format);
+
+                if(addedFormats.Contains(s))
+                    continue;
+
+                addedFormats.Add(s);
+
                 var menuItem = new MenuItem();
-                menuItem.Text = format is null
-                    ? "Default" : DateTime.Now.ToString(format);
+                menuItem.Text = format is null ? "Default" : s;
                 menuItem.Tag = format;
                 menuItem.Click += (s, e) =>
                 {

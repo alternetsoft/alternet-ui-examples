@@ -2,7 +2,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <Import Project="..\CommonData\TargetFrameworks.props" />
   <PropertyGroup>
-    <LangVersion>12.0</LangVersion>
+    <LangVersion>14.0</LangVersion>
     <Nullable>enable</Nullable>
     <UseStyleCop>false</UseStyleCop>
     <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
@@ -25,6 +25,6 @@
   </PropertyGroup>
   <Import Project="$(SignToolPath)" Condition="Exists('$(SignToolPath)')" />
   <ItemGroup>
-    <PackageReference Include="Alternet.UI" Version="1.1.0" />
+    <PackageReference Include="Alternet.UI" Version="1.2.3" />
   </ItemGroup>
 </Project>

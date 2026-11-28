@@ -1,11 +1,12 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Alternet.UI;
 
 namespace ControlsSample
 {
-    internal partial class SoundPlayerPage : VerticalStackPanel
+    public partial class SoundPlayerPage : VerticalStackPanel
     {
         private static readonly string ResPrefix = $"Resources/Sounds/Wav/";
         internal static readonly string audioButton = $"{ResPrefix}button-124476.wav";
@@ -52,8 +53,8 @@ namespace ControlsSample
 
             var stackPanel = new VerticalStackPanel(this);
 
-            var playButton = new StdButton("Play", Play);
-            var stopButton = new StdButton("Stop", Stop);
+            var playButton = new XButton("Play", Play);
+            var stopButton = new XButton("Stop", Stop);
 
             new ControlSet(playButton, stopButton)
             .Margin(5).HorizontalAlignment(HorizontalAlignment.Left).Parent(this).SuggestedWidthToMax();

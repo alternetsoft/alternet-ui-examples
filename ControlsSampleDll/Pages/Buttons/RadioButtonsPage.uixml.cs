@@ -5,7 +5,7 @@ using Alternet.UI;
 namespace ControlsSample
 {
     [IsCsLocalized(true)]
-    internal partial class RadioButtonsPage : Panel
+    public partial class RadioButtonsPage : Panel
     {
         public RadioButtonsPage()
         {
@@ -25,7 +25,7 @@ namespace ControlsSample
 
         private void RadioButton_CheckedChanged(object sender, EventArgs e)
         {
-            var rb = (StdRadioButton)sender;
+            var rb = (XRadioButton)sender;
             App.Log("RadioButton [" + rb.Text + "].IsChecked = " + rb.IsChecked);
         }
     }

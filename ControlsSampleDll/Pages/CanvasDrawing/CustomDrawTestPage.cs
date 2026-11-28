@@ -10,12 +10,13 @@ using Alternet.Drawing;
 using Alternet.UI;
 
 using SkiaSharp;
+using SkiaSharp.HarfBuzz;
 
 namespace ControlsSample
 {
     public partial class CustomDrawTestPage : Window
     {
-        private ScrollBar.KnownTheme currentTheme = ScrollBar.KnownTheme.WindowsDark;
+        private KnownScrollBarTheme currentTheme = KnownScrollBarTheme.WindowsDark;
 
         private readonly PaintActionsControl customDrawControl = new()
         {
@@ -41,7 +42,7 @@ namespace ControlsSample
             Text = "Custom Draw Test",
         };
 
-        private readonly ScrollBar horzScrollBar = new()
+        private readonly HScrollBar horzScrollBar = new()
         {
         };
 
@@ -66,8 +67,8 @@ namespace ControlsSample
                 "bold",
                 " fragment",
                 new FontAndColor(
-                    Color.Red,
-                    Color.LightGoldenrodYellow,
+                    new(Color.Red),
+                    new(Color.LightGoldenrodYellow),
                     Control.DefaultFont.Scaled(1.5f)));
             controlTemplate.HasBorder = true;
             templateImage = TemplateUtils.GetTemplateAsImage(controlTemplate);
@@ -77,11 +78,11 @@ namespace ControlsSample
                 "bold",
                 " fragment ",
                 new FontAndColor(
-                    Color.Brown,
-                    Color.LightGoldenrodYellow,
+                    new(Color.Brown),
+                    new(Color.LightGoldenrodYellow),
                     Control.DefaultFont.Scaled(1.5f)));
             toolTemplate.HasBorder = true;
-            toolTemplate.BorderColor = Color.Red;
+            toolTemplate.BorderColor = new(Color.Red);
 
             toolTemplate.Parent = mainPanel;
             interiorDrawable = CreateInteriorDrawable(false);
@@ -131,12 +132,12 @@ namespace ControlsSample
             panel.AddAction("Test Bad Image Assert", TestBadImageAssert);
             */
 
-            AddDrawScrollBarAction(ScrollBar.KnownTheme.WindowsDark);
-            AddDrawScrollBarAction(ScrollBar.KnownTheme.WindowsLight);
-            AddDrawScrollBarAction(ScrollBar.KnownTheme.VisualStudioDark);
-            AddDrawScrollBarAction(ScrollBar.KnownTheme.VisualStudioLight);
+            AddDrawScrollBarAction(KnownScrollBarTheme.WindowsDark);
+            AddDrawScrollBarAction(KnownScrollBarTheme.WindowsLight);
+            AddDrawScrollBarAction(KnownScrollBarTheme.VisualStudioDark);
+            AddDrawScrollBarAction(KnownScrollBarTheme.VisualStudioLight);
 
-            void AddDrawScrollBarAction(ScrollBar.KnownTheme theme)
+            void AddDrawScrollBarAction(KnownScrollBarTheme theme)
             {
                 panel.AddAction($"Draw ScrollBar ({theme})",
                     () => {
@@ -145,6 +146,8 @@ namespace ControlsSample
             }
 
             panel.AddAction("Draw Control Template", DrawControlTemplate);
+
+            panel.AddAction("Draw HarfBuzz sample", DrawHarfBuzzSample);
 
             horzScrollBar.ValueChanged += HorzScrollBar_ValueChanged;
         }
@@ -198,17 +201,17 @@ namespace ControlsSample
         public static InteriorDrawable CreateInteriorDrawable(bool isDarkBackground)
         {
             InteriorDrawable result = new();
-            result.SetThemeMetrics(ScrollBar.KnownTheme.MauiAuto, isDarkBackground);
+            result.SetThemeMetrics(KnownScrollBarTheme.MauiAuto, isDarkBackground);
             return result;
         }
 
         public static void PaintInteriorDrawable(
             InteriorDrawable drawable,
-            ScrollBar.KnownTheme theme,
+            KnownScrollBarTheme theme,
             AbstractControl control,
             Graphics canvas,
             RectD rect,
-            ScrollBar.AltPositionInfo position)
+            AltScrollBarPositionInfo position)
         {
             rect.Inflate(-20);
 
@@ -236,7 +239,7 @@ namespace ControlsSample
             });
         }
 
-        public void DrawScrollBar(ScrollBar.KnownTheme theme)
+        public void DrawScrollBar(KnownScrollBarTheme theme)
         {
             customDrawControl.SetPaintAction((control, canvas, rect) =>
             {
@@ -259,6 +262,49 @@ namespace ControlsSample
                 var image = new Bitmap();
                 canvas.DrawImage(image, PointD.Empty);
             });
+        }
+
+        public void DrawHarfBuzzSample()
+        {
+            customDrawControl.SetPaintAction(Draw);
+
+            void Draw(AbstractControl container, Graphics dc, RectD rect)
+            {
+                var canvas = dc.Canvas;
+
+                const string Hello_SkiaSharp = "Hello, SkiaSharp!";
+                const string ArabicHelloWorld = "مرحبا بالعالم";
+                const string HindiHelloWorld = "नमस्ते दुनिया";
+                const string Office_Ligature_Demo = "Office → ﬂ ligature demo";
+
+                canvas.Clear(SKColors.White);
+
+                using var paint1 = new SKPaint
+                {
+                    Color = SKColors.DarkBlue,
+                };
+                canvas.DrawShapedText(Hello_SkiaSharp, 20, 60, SKTextAlign.Left, Font.Default.WithSize(24), paint1);
+
+                using var paint2 = new SKPaint
+                {
+                    Color = SKColors.DarkRed,
+                };
+                canvas.DrawShapedText(ArabicHelloWorld, 20, 120, SKTextAlign.Left, Font.Default.WithSize(36), paint2);
+
+                // Example 3: Hindi text, italic
+                using var paint3 = new SKPaint
+                {
+                    Color = SKColors.ForestGreen,
+                };
+                canvas.DrawShapedText(HindiHelloWorld, 20, 180, SKTextAlign.Left, Font.Default.WithSize(40), paint3);
+
+                // Example 4: Ligatures in Latin text
+                using var paint4 = new SKPaint
+                {
+                    Color = SKColors.Purple,
+                };
+                canvas.DrawShapedText(Office_Ligature_Demo, 20, 240, SKTextAlign.Left, Font.Default.WithSize(28), paint4);
+            }
         }
 
         public void DrawControlTemplate()
@@ -317,7 +363,7 @@ namespace ControlsSample
                         isChecked,
                         controlState);
                     location.Y += size.Height;
-                    canvas.DrawText(title, location, Font.Default, LightDarkColors.Green, Color.Empty);
+                    canvas.DrawText(title, location, Font.Default, ThemedColors.Green.GetColor(this), Color.Empty);
                 }
             });
         }
@@ -366,7 +412,7 @@ namespace ControlsSample
                         title,
                         location,
                         Font.Default,
-                        LightDarkColors.Green,
+                        ThemedColors.Green.GetColor(this),
                         Color.Empty);
                 }
             });
@@ -398,7 +444,7 @@ namespace ControlsSample
                         rect,
                         controlState);
                     location.Y += size.Height;
-                    canvas.DrawText(title, location, Font.Default, LightDarkColors.Green, Color.Empty);
+                    canvas.DrawText(title, location, Font.Default, ThemedColors.Green.GetColor(this), Color.Empty);
                 }
             });
         }

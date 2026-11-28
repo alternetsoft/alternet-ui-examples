@@ -5,7 +5,7 @@ using Alternet.UI;
 
 namespace ControlsSample
 {
-    internal partial class TimePage : Panel
+    public partial class TimePage : Panel
     {
         static TimePage()
         {
@@ -22,7 +22,7 @@ namespace ControlsSample
         {
             InitializeComponent();
 
-            tabControl2.MinSizeGrowMode = WindowSizeToContentMode.Width;
+            tabControl2.HorizontalAlignment = HorizontalAlignment.Fill;
 
             timePicker.Value = DateTime.Now;
 
@@ -37,6 +37,21 @@ namespace ControlsSample
             {
                 timePicker.SecondsVisible = showSecondsCheckBox.IsChecked;
             };
+
+            timePicker.ContextMenuStrip.Add("Set Now", () =>
+            {
+                timePicker.Value = DateTime.Now;
+            });
+
+            timePicker.ContextMenuStrip.Add("Set 12 PM", () =>
+            {
+                timePicker.Value = DateTime.Today.AddHours(12);
+            });
+
+            timePicker.ContextMenuStrip.Add("Set 12 AM", () =>
+            {
+                timePicker.Value = DateTime.Today;
+            });
         }
 
         private void TimePicker_Changed(object? sender, EventArgs e)

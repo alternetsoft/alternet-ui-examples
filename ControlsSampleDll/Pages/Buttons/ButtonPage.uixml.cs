@@ -130,7 +130,7 @@ namespace ControlsSample
                 else
                 {
                     var innerBorder = button.Borders?.Normal?.Clone();
-                    innerBorder?.SetColor(LightDarkColors.Red);
+                    innerBorder?.SetColor(ThemedColors.Red);
 
                     if (innerBorder is not null)
                     {
@@ -181,7 +181,7 @@ namespace ControlsSample
 
             RichToolTipParams prm = new();
             prm.Title = "Tooltip title";
-            prm.Text = testSingleLine ? TextMemoPage.LoremIpsumSmallSingleLine : TextMemoPage.LoremIpsumSmallThreeLines;
+            prm.Text = testSingleLine ? DemoUtils.LoremIpsumSmallSingleLine : DemoUtils.LoremIpsumSmallThreeLines;
             prm.Image = ToolTipPage.LargeImageSet;
             prm.MaxWidth = 300;
             return prm;
@@ -324,12 +324,12 @@ namespace ControlsSample
             App.Log("Button: Click");
         }
 
-        private Color? GetColor(ColorPicker? control)
+        private ThemedColor? GetColor(ColorPicker? control)
         {
             var result = control?.Value;
             if (result == Color.Empty)
                 result = null;
-            return result;
+            return result is null ? null : new ThemedColor(result);
         }
 
         private void Button_Changed(object? sender, EventArgs e)
@@ -340,13 +340,13 @@ namespace ControlsSample
         internal bool TextIsDark()
         {
             var textColor = GetColor(comboBoxTextColor) ?? button.RealForegroundColor;
-            return textColor.IsDark();
+            return textColor.GetColor().IsDark();
         }
 
         internal bool BackIsDark()
         {
             var backColor = GetColor(comboBoxBackColor) ?? button.RealBackgroundColor;
-            return backColor.IsDark();
+            return backColor.GetColor().IsDark();
         }
 
         private void Back_Changed(object? sender, EventArgs e)

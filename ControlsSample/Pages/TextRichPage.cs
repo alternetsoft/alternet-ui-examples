@@ -65,7 +65,7 @@ namespace ControlsSample
             var baseFontSize = (int)AbstractControl.DefaultFont.SizeInPoints;
 
             var taTextColorRed = richEdit.CreateTextAttr();
-            taTextColorRed.SetTextColor(LightDarkColor.Red);
+            taTextColorRed.SetTextColor(ThemedColors.Red.GetColor(this));
 
             var taBackColorYellow = richEdit.CreateTextAttr();
             taBackColorYellow.SetBackgroundColor(Color.Yellow);

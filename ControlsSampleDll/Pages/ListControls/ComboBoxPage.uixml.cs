@@ -1,9 +1,11 @@
 ﻿using System;
+using System.Linq;
+
 using Alternet.UI;
 
 namespace ControlsSample
 {
-    internal partial class ComboBoxPage : Panel
+    public partial class ComboBoxPage : Panel
     {
         private const bool suppressUpDown = false;
 
@@ -17,7 +19,7 @@ namespace ControlsSample
             InitializeComponent();
 
             LoadDefaultItems(ownerDrawCheckBox.IsChecked);
-            comboBox.Text = comboBox.Items[1].Text;
+            comboBox.Text = comboBox.ListItems[1].Text;
             ignoreEvents = false;
 
             addItemButton.KeyDown += AddItemButton_KeyDown;
@@ -78,8 +80,7 @@ namespace ControlsSample
 
             if (ownerDraw)
             {
-                PropertyGridSample.ObjectInit.
-                    AddDefaultOwnerDrawItemsForListBox(comboBox, (s) =>
+                DemoUtils.AddDefaultOwnerDrawItemsForListBox(comboBox, (s) =>
                     {
                         items.Add(s);
                     }, false);
@@ -97,7 +98,7 @@ namespace ControlsSample
                 items.Add(new("Three"));
             }
 
-            comboBox.Items = items;
+            comboBox.ListItems = items;
         }
 
         private void ComboBoxPage_KeyDown(object? sender, KeyEventArgs e)
@@ -112,7 +113,6 @@ namespace ControlsSample
 
         private void Editor_Click(object? sender, System.EventArgs e)
         {
-            DialogFactory.EditItemsWithListEditor(comboBox.ListBox);
         }
 
         private void SetSelectedItemToNullButton_Click(object? sender, EventArgs e)
@@ -122,7 +122,7 @@ namespace ControlsSample
 
         private void SetSelectedIndexTo2_Click(object? sender, EventArgs e)
         {
-            comboBox.Text = comboBox.Items[2].Text;
+            comboBox.Text = comboBox.ListItems[2].Text;
         }
 
         private void SetTextToEmptyStringButton_Click(object? sender, EventArgs e)
@@ -135,7 +135,7 @@ namespace ControlsSample
             try
             {
                 for (int i = 0; i < 500; i++)
-                    comboBox.Items.Add(new("Item " + GenItemIndex()));
+                    comboBox.ListItems.Add(new("Item " + GenItemIndex()));
             }
             finally
             {
@@ -185,8 +185,8 @@ namespace ControlsSample
 
         private void RemoveItemButton_Click(object? sender, EventArgs e)
         {
-            if (comboBox.Items.Count > 0)
-                comboBox.Items.RemoveAt(comboBox.Items.Count - 1);
+            if (comboBox.ListItems.Count > 0)
+                comboBox.ListItems.RemoveAt(comboBox.ListItems.Count - 1);
         }
 
         private int GenItemIndex()
@@ -197,7 +197,7 @@ namespace ControlsSample
 
         private void AddItemButton_Click(object? sender, EventArgs e)
         {
-            comboBox.Items.Add(new("Item " + GenItemIndex()));
+            comboBox.ListItems.Add(new("Item " + GenItemIndex()));
         }
 
         private bool CheckComboBoxIsEditable()
@@ -214,26 +214,28 @@ namespace ControlsSample
         {
             if (!CheckComboBoxIsEditable())
                 return;
-
+            /*
             comboBox.TextBox.SelectionStart = 2;
             comboBox.TextBox.SelectionLength = 3;
+            */
         }
 
         private void GetTextSelectionButton_Click(object? sender, System.EventArgs e)
         {
             if (!CheckComboBoxIsEditable())
                 return;
-
+            /*
             var start = comboBox.TextSelectionStart;
             var length = comboBox.TextSelectionLength;
             var selectedText = comboBox.Text.Substring(start, length);
             var message = $"[{start}..{start + length}], selected text: '{selectedText}'";
             App.Log("ComboBox Text Selection: " + message);
+            */
         }
 
         private void SetItem_Click(object? sender, System.EventArgs e)
         {
-            comboBox.Items[2].Text = "hello";
+            comboBox.ListItems[2].Text = "hello";
         }
 
         private void SetTextToAbcButton_Click(object? sender, System.EventArgs e)

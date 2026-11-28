@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.IO;
 using System.Text;
 
@@ -81,7 +82,7 @@ namespace Alternet.UI
             {
             };
 
-            if(eventsControl is not null)
+            if (eventsControl is not null)
             {
                 eventsControl.ShowDebugWelcomeMessage = true;
                 eventsControl.BindApplicationLog();
@@ -131,7 +132,7 @@ namespace Alternet.UI
 
         internal void SetDebugColors()
         {
-            DebugBackgroundColor(Color.Red, nameof(CustomDemoWindow));
+            DebugBackgroundColor(ThemedColors.Red, nameof(CustomDemoWindow));
             pageContainer?.SetDebugColors();
         }
 
@@ -150,7 +151,7 @@ namespace Alternet.UI
 
         public void UpdateTitle()
         {
-            Title = $"AlterNET UI Demo";
+            Title = $"AlterNET UI and XControls Demo";
 
             if (AddBuildNumber)
             {
@@ -172,7 +173,7 @@ namespace Alternet.UI
             Size = (950, 800);
             StartLocation = WindowStartLocation.CenterScreen;
 
-            Icon = IconSet.FromUrlOrDefault("embres:ControlsSampleDll.Sample.ico", App.DefaultIcon);
+            Icon = KnownIcons.CreateIconWithText(null, null, "ui");
 
             AddPages();
 
@@ -188,9 +189,10 @@ namespace Alternet.UI
                 eventsControl.Parent = splitterPanel;
             }
 
-            if(pageContainer.LeftControlKind == SplittedTreeAndCards.TreeKind.ListBox)
+            if (pageContainer.LeftControlKind == SplittedTreeAndCards.TreeKind.ListBox)
             {
                 pageContainer.ListBox!.HorizontalScrollbar = true;
+                pageContainer.ListBox.ShowAccentMarker = true;
             }
 
             var logSizeChanged = false;
@@ -202,6 +204,11 @@ namespace Alternet.UI
             }
 
             ActiveControl = pageContainer.LeftControl;
+        }
+
+        internal IconSet? GetIcon(string name)
+        {
+            return IconSet.FromUrlOrDefault("embres:ControlsSampleDll.Sample.ico", App.DefaultIcon);
         }
 
         protected virtual void AddPages()

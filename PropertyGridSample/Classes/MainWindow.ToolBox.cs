@@ -34,6 +34,42 @@ namespace PropertyGridSample
             control.SetChildIndex(control.OkButton, -1);
         }
 
+        void ToolBoxAdd<T>()
+        {
+            LimitedTypes.Add(typeof(T));
+        }
+
+        void ToolBoxAddComponent<T>(Action<T> action)
+        {
+            LimitedTypes.Add(typeof(T));
+            ObjectInit.AddAction<T>(action);
+        }
+
+        void ToolBoxAdd<T>(Action<T> action)
+            where T : AbstractControl
+        {
+            LimitedTypes.Add(typeof(T));
+            ObjectInit.AddAction<T>(action);
+
+            AddControlAction<T>("ColorMode = null", (c) =>
+            {
+                c.ColorMode = null;
+                c.Invalidate();
+            });
+
+            AddControlAction<T>("ColorMode = Light", (c) =>
+            {
+                c.ColorMode = ControlColorMode.Light;
+                c.Invalidate();
+            });
+
+            AddControlAction<T>("ColorMode = Dark", (c) =>
+            {
+                c.ColorMode = ControlColorMode.Dark;
+                c.Invalidate();
+            });
+        }
+
         private void InitToolBox()
         {
             InitTestsAll();
@@ -48,129 +84,120 @@ namespace PropertyGridSample
                 bool logAddedControls = false;
                 bool logNotAddedControls = false;
 
-                ToolBoxAdd<Border>();
-                ToolBoxAdd<PictureBox>();
-                ToolBoxAdd<ToolBar>();
-                ToolBoxAdd<SplittedPanel>();
-                ToolBoxAdd<Calendar>();
-                ToolBoxAdd<StdComboBox>();
-                ToolBoxAdd<HorizontalStackPanel>();
-                ToolBoxAdd<TabControl>();
-                ToolBoxAdd<LinkLabel>();
-                ToolBoxAdd<StdListBox>();
-                ToolBoxAdd<MultilineTextBox>();
-                ToolBoxAdd<NumericUpDown>();
-                ToolBoxAdd<Panel>();
-                ToolBoxAdd<PanelOkCancelButtons>();
-                ToolBoxAdd<FindReplaceControl>();
-                ToolBoxAdd<StdSlider>();
-                ToolBoxAdd<StdProgressBar>();
-                ToolBoxAdd<ScrollBar>();
-                ToolBoxAdd<StackPanel>();
-                ToolBoxAdd<TextBox>();
-                ToolBoxAdd<VerticalStackPanel>();
-                ToolBoxAdd<CardPanel>();
-                ToolBoxAdd<SpeedButton>();
-                ToolBoxAdd<TextBoxAndLabel>();
-                ToolBoxAdd<SpeedTextButton>();
-                ToolBoxAdd<SpeedColorButton>();
-                ToolBoxAdd<ToolBarSet>();
-                ToolBoxAdd<SideBarPanel>();
-                ToolBoxAdd<ColorListBox>();
-                ToolBoxAdd<VirtualListBox>();
-                ToolBoxAdd<UserControl>();
-                ToolBoxAdd<RichToolTip>();
-                ToolBoxAdd<TextBoxAndButton>();
-                ToolBoxAdd<FontNamePicker>();
+
+                ToolBoxAdd<AnimatedSpeedButton>(ObjectInit.InitAnimatedSpeedButton);
+                ToolBoxAdd<AnimationPlayer>(ObjectInit.InitAnimationPlayer);
+                ToolBoxAdd<Border>(ObjectInit.InitBorder);
                 ToolBoxAdd<Calculator>();
-                ToolBoxAdd<LabelAndButton>();
-                ToolBoxAdd<IntPicker>();
-                ToolBoxAdd<StdIntPicker>();
-                ToolBoxAdd<DatePicker>();
-                ToolBoxAdd<DateTimePicker>();
-                ToolBoxAdd<TimePicker>();
-                ToolBoxAdd<ListPicker>();
-                ToolBoxAdd<EnumPicker>();
-                ToolBoxAdd<ColorPicker>();
-                ToolBoxAdd<TextBoxWithListPopup>();
-                ToolBoxAdd<CardPanelHeader>();
-                ToolBoxAdd<StdTreeView>();
-                ToolBoxAdd<Label>();
-                ToolBoxAdd<FileListBox>();
+                ToolBoxAdd<CalendarAlarmPicker>(ObjectInit.InitCalendarAlarmPicker);
+                ToolBoxAdd<CardPanel>(ObjectInit.InitCardPanel);
+                ToolBoxAdd<CardPanelHeader>(ObjectInit.InitCardPanelHeader);
+                ToolBoxAdd<ColorListBox>();
+                ToolBoxAdd<ColorPicker>(ObjectInit.InitColorPicker);
+                ToolBoxAdd<ColorPickerAndButton>();
+                ToolBoxAdd<ComboBoxAndButton>(ObjectInit.InitComboBoxAndButton);
+                ToolBoxAdd<ComboBoxAndLabel>();
+                ToolBoxAdd<DatePicker>(ObjectInit.InitDatePicker);
+                ToolBoxAdd<DateTimeIntervalPicker>(ObjectInit.InitDateTimeIntervalPicker);
+                ToolBoxAdd<DateTimePicker>(ObjectInit.InitDateTimePicker);
+                ToolBoxAdd<DayOfWeekPicker>();
+                ToolBoxAdd<DrawingResourcePicker>(ObjectInit.InitDrawingResourcePicker);
+                ToolBoxAdd<EditableListPicker>(ObjectInit.InitListPicker);
+                ToolBoxAdd<EnumPicker>(ObjectInit.InitEnumPicker);
+                ToolBoxAdd<EnumPickerAndButton>(ObjectInit.InitEnumPickerAndButton);
+                ToolBoxAdd<FileListBox>(ObjectInit.InitFileListBox);
+                ToolBoxAdd<FileNamePicker>();
+                ToolBoxAdd<FindReplaceControl>(ObjectInit.InitFindReplaceControl);
                 ToolBoxAdd<FontListBox>();
-                ToolBoxAdd<GenericItemControl>();
-                ToolBoxAdd<StdCheckBox>();
-                ToolBoxAdd<StdRadioButton>();
-                ToolBoxAdd<StdButton>();
-                ToolBoxAdd<ShapeControl>();
-                ToolBoxAdd<ResizableBorder>();
-                ToolBoxAdd<ResizableWindowBorder>();
-                ToolBoxAdd<StdCheckListBox>();
-                ToolBoxAdd<EditableListPicker>();
+                ToolBoxAdd<FontNamePicker>(ObjectInit.InitFontNamePicker);
+                ToolBoxAdd<FontSizePicker>();
+                ToolBoxAdd<GenericBorder>(ObjectInit.InitGenericBorder);
+                ToolBoxAdd<GenericItemControl>(ObjectInit.InitGenericListItemControl);
+                ToolBoxAdd<HorizontalStackPanel>(ObjectInit.InitStackPanel);
+                ToolBoxAdd<IntPicker>();
+                ToolBoxAdd<Label>(ObjectInit.InitGenericLabel);
+                ToolBoxAdd<LabelAndButton>(ObjectInit.InitLabelAndButton);
+                ToolBoxAdd<LinkLabel>(ObjectInit.InitLinkLabel);
+                ToolBoxAdd<ListPicker>(ObjectInit.InitListPicker);
+                ToolBoxAdd<MonthPicker>();
+                ToolBoxAdd<MultilineTextBox>(ObjectInit.InitMultilineTextBox);
+                ToolBoxAdd<MultilineTextPicker>(ObjectInit.InitMultilineTextPicker);
+                ToolBoxAdd<NumericUpDown>(ObjectInit.InitNumericUpDown);
+                ToolBoxAdd<Panel>(ObjectInit.InitPanel);
+                ToolBoxAdd<PanelOkCancelButtons>(ObjectInit.InitPanelOkCancelButtons);
+                ToolBoxAdd<PanelSettings>(ObjectInit.InitPanelSettings);
+                ToolBoxAdd<PictureBox>(ObjectInit.InitPictureBox);
+                ToolBoxAdd<PinCodePicker>();
+                ToolBoxAdd<RelativeWeekdayOfMonthPicker>();
+                ToolBoxAdd<RelativeWeekdayPicker>();
+                ToolBoxAdd<ResizableBorder>(ObjectInit.InitResizableBorder);
+                ToolBoxAdd<ResizableWindowBorder>(ObjectInit.InitResizableWindowBorder);
+                ToolBoxAdd<RichToolTip>(ObjectInit.InitRichToolTip);
+                ToolBoxAdd<ScrollableCalendarItemPicker>(ObjectInit.InitScrollableCalendarItemPicker);
+                ToolBoxAdd<ScrollablePanelSettings>(ObjectInit.InitScrollablePanelSettings);
+                ToolBoxAdd<ScrollableRepeatPatternPicker>(ObjectInit.InitRepeatPatternPicker);
+                ToolBoxAdd<ScrollViewer>(ObjectInit.InitScrollViewer);
+                ToolBoxAdd<ShapeControl>(ObjectInit.InitShapeControl);
+                ToolBoxAdd<SideBarPanel>(ObjectInit.InitSideBarPanel);
+                ToolBoxAdd<SnoozeSpeedButton>(ObjectInit.InitSnoozeSpeedButton);
+                ToolBoxAdd<SpeedButton>(ObjectInit.InitSpeedButton);
+                ToolBoxAdd<SpeedButtonWithListPopup>(ObjectInit.InitSpeedButtonWithListPopup);
+                ToolBoxAdd<SpeedColorButton>(ObjectInit.InitSpeedColorButton);
+                ToolBoxAdd<SpeedDateButton>();
+                ToolBoxAdd<SpeedEnumButton>(ObjectInit.InitSpeedEnumButton);
+                ToolBoxAdd<SpeedTextButton>(ObjectInit.InitSpeedTextButton);
+                ToolBoxAdd<SplittedPanel>(ObjectInit.InitSplittedPanel);
+                ToolBoxAdd<StackPanel>(ObjectInit.InitStackPanel);
+                ToolBoxAdd<StatusBar>(ObjectInit.InitStatusBar);
+                ToolBoxAdd<TabControl>(ObjectInit.InitGenericTabControl);
+                ToolBoxAdd<TextBox>(ObjectInit.InitTextBox);
+                ToolBoxAdd<TextBoxAndButton>();
+                ToolBoxAdd<TextBoxWithListPopup>();
+                ToolBoxAdd<MemoAndButton>();
+                ToolBoxAdd<TextBoxAndLabel>(ObjectInit.InitTextBoxAndLabel);
                 ToolBoxAdd<TextPicker>();
-
-                void ToolBoxAdd<T>()
-                {
-                    LimitedTypes.Add(typeof(T));
-                }
-
-                /*
-                ToolBoxAdd<Alternet.UI.HiddenBorder>();
-                ToolBoxAdd<Alternet.UI.VerticalLine>();
-                ToolBoxAdd<Alternet.UI.ContainerControl>();
-                ToolBoxAdd<Alternet.UI.GraphicControl>();
-                ToolBoxAdd<Alternet.UI.PaintActionsControl>();
-                ToolBoxAdd<Alternet.UI.ScrollableUserControl>();
-                ToolBoxAdd<Alternet.UI.Control>();
-                ToolBoxAdd<Alternet.UI.ColorPickerAndButton>();
-                ToolBoxAdd<Alternet.UI.ComboBoxAndButton>();
-                ToolBoxAdd<Alternet.UI.EnumPickerAndButton>();
-                ToolBoxAdd<Alternet.UI.ComboBoxAndLabel>();
-                ToolBoxAdd<Alternet.UI.ValueEditorDouble>();
-                ToolBoxAdd<Alternet.UI.ValueEditorSingle>();
-                ToolBoxAdd<Alternet.UI.ValueEditorUDouble>();
-                ToolBoxAdd<Alternet.UI.ValueEditorUSingle>();
-                ToolBoxAdd<Alternet.UI.ValueEditorInt16>();
-                ToolBoxAdd<Alternet.UI.ValueEditorInt32>();
-                ToolBoxAdd<Alternet.UI.ValueEditorInt64>();
-                ToolBoxAdd<Alternet.UI.ValueEditorSByte>();
-                ToolBoxAdd<Alternet.UI.ValueEditorEMail>();
-                ToolBoxAdd<Alternet.UI.ValueEditorString>();
-                ToolBoxAdd<Alternet.UI.ValueEditorUrl>();
-                ToolBoxAdd<Alternet.UI.ValueEditorByte>();
-                ToolBoxAdd<Alternet.UI.ValueEditorUInt16>();
-                ToolBoxAdd<Alternet.UI.ValueEditorUInt32>();
-                ToolBoxAdd<Alternet.UI.ValueEditorUInt64>();
-                ToolBoxAdd<Alternet.UI.HeaderLabel>();
-                ToolBoxAdd<Alternet.UI.SplittedTreeAndCards>();
-                ToolBoxAdd<Alternet.UI.ScrollViewer>();
-                ToolBoxAdd<Alternet.UI.SplittedControlsPanel>();
-                ToolBoxAdd<Alternet.UI.Splitter>();
-                ToolBoxAdd<Alternet.UI.ColorComboBox>();
-                ToolBoxAdd<Alternet.UI.FontComboBox>();
-                ToolBoxAdd<Alternet.UI.ListBoxHeader>();
-                ToolBoxAdd<Alternet.UI.LogListBox>();
-                ToolBoxAdd<Alternet.UI.VirtualCheckListBox>();
-                ToolBoxAdd<Alternet.UI.AnimationPlayer>();
-                ToolBoxAdd<Alternet.UI.InnerPopupToolBar>();
-                ToolBoxAdd<Alternet.UI.PopupControl>();
-                ToolBoxAdd<Alternet.UI.PreviewFile>();
-                ToolBoxAdd<Alternet.UI.PreviewFileSplitted>();
-                ToolBoxAdd<Alternet.UI.PreviewInBrowser>();
-                ToolBoxAdd<Alternet.UI.PreviewTextFile>();
-                ToolBoxAdd<Alternet.UI.PreviewUixml>();
-                ToolBoxAdd<Alternet.UI.PreviewUixmlSplitted>();
-                ToolBoxAdd<Alternet.UI.FontSizePicker>();
-                ToolBoxAdd<Alternet.UI.SpeedButtonWithListPopup>();
-                ToolBoxAdd<Alternet.UI.SpeedDateButton>();
-                ToolBoxAdd<Alternet.UI.SpeedEnumButton>();
-                ToolBoxAdd<Alternet.UI.WebBrowser>();
-                ToolBoxAdd<Alternet.UI.PanelSettings>();
-                */
+                ToolBoxAdd<TextPickerAndImage>(ObjectInit.InitTextPickerAndImage);
+                ToolBoxAdd<TextRendererControl>(ObjectInit.InitTextRendererControl);
+                ToolBoxAdd<TimePeriodPicker>(ObjectInit.InitTimePeriodPicker);
+                ToolBoxAdd<TimePicker>(ObjectInit.InitTimePicker);
+                ToolBoxAdd<TimeZonePicker>();
+                ToolBoxAdd<ToggleSwitch>(ObjectInit.InitToggleSwitch);
+                ToolBoxAdd<ToolBar>(ObjectInit.InitGenericToolBar);
+                ToolBoxAdd<ToolBarSet>(ObjectInit.InitGenericToolBarSet);
+                ToolBoxAdd<UpDownAndLabel>(ObjectInit.InitUpDownAndLabel);
+                ToolBoxAdd<UserControl>(ObjectInit.InitUserControl);
+                ToolBoxAdd<ValueEditorByte>(ObjectInit.InitValueEditorByte);
+                ToolBoxAdd<ValueEditorDouble>(ObjectInit.InitValueEditorDouble);
+                ToolBoxAdd<ValueEditorEMail>(ObjectInit.InitValueEditorEMail);
+                ToolBoxAdd<ValueEditorInt16>(ObjectInit.InitValueEditorInt16);
+                ToolBoxAdd<ValueEditorInt32>(ObjectInit.InitValueEditorInt32);
+                ToolBoxAdd<ValueEditorInt64>(ObjectInit.InitValueEditorInt64);
+                ToolBoxAdd<ValueEditorSByte>(ObjectInit.InitValueEditorSByte);
+                ToolBoxAdd<ValueEditorSingle>(ObjectInit.InitValueEditorSingle);
+                ToolBoxAdd<ValueEditorString>(ObjectInit.InitValueEditorString);
+                ToolBoxAdd<ValueEditorUDouble>(ObjectInit.InitValueEditorUDouble);
+                ToolBoxAdd<ValueEditorUInt16>(ObjectInit.InitValueEditorUInt16);
+                ToolBoxAdd<ValueEditorUInt32>(ObjectInit.InitValueEditorUInt32);
+                ToolBoxAdd<ValueEditorUInt64>(ObjectInit.InitValueEditorUInt64);
+                ToolBoxAdd<ValueEditorUrl>(ObjectInit.InitValueEditorUrl);
+                ToolBoxAdd<ValueEditorUSingle>(ObjectInit.InitValueEditorUSingle);
+                ToolBoxAdd<VerticalStackPanel>(ObjectInit.InitStackPanel);
+                ToolBoxAdd<VirtualListBox>(DemoUtils.InitVirtualListBox);
+                ToolBoxAdd<XButton>(ObjectInit.InitStdButton);
+                ToolBoxAdd<XCheckBox>(ObjectInit.InitXCheckBox);
+                ToolBoxAdd<XCheckListBox>(ObjectInit.InitCheckListBox);
+                ToolBoxAdd<XComboBox>(ObjectInit.InitStdComboBox);
+                ToolBoxAdd<XIntPicker>();
+                ToolBoxAdd<XListBox>(ObjectInit.InitStdListBox);
+                ToolBoxAdd<XProgressBar>(ObjectInit.InitXProgressBar);
+                ToolBoxAdd<XRadioButton>(ObjectInit.InitXRadioButton);
+                ToolBoxAdd<XScrollBar>(ObjectInit.InitXScrollBar);
+                ToolBoxAdd<XSlider>(ObjectInit.InitXSlider);
+                ToolBoxAdd<XTreeView>(ObjectInit.InitXTreeView);
+                ToolBoxAdd<YearPicker>();
 
                 if (DebugUtils.IsDebugDefined)
                 {
-                    ToolBoxAdd<GenericWrappedTextControl>();
                 }
 
                 LimitedTypes.AddRange(LimitedTypesStatic);
@@ -222,15 +249,14 @@ namespace PropertyGridSample
                 }
 
                 items.Add(CreateDialogItem<ColorDialog>());
-                items.Add(CreateDialogItem<OpenFileDialog>());
-                items.Add(CreateDialogItem<SaveFileDialog>());
+                items.Add(CreateDialogItem<OpenFileDialog>(ObjectInit.InitOpenFileDialog));
+                items.Add(CreateDialogItem<SaveFileDialog>(ObjectInit.InitSaveFileDialog));
                 items.Add(CreateDialogItem<SelectDirectoryDialog>());
                 items.Add(CreateDialogItem<FontDialog>());
-
-                items.Add(CreateDialogItem<PageSetupDialog>());
-                items.Add(CreateDialogItem<PrintPreviewDialog>());
-                items.Add(CreateDialogItem<PrintDialog>());
-
+                items.Add(CreateDialogItem<PageSetupDialog>(ObjectInit.InitPageSetupDialog));
+                items.Add(CreateDialogItem<PrintPreviewDialog>(ObjectInit.InitPrintPreviewDialog));
+                items.Add(CreateDialogItem<PrintDialog>(ObjectInit.InitPrintDialog));
+                
                 items.Sort();
 
                 BaseDictionary<string, TreeViewItem> categories = new();
@@ -281,9 +307,12 @@ namespace PropertyGridSample
             ToolBox.Add(new ControlListBoxItem(typeof(Window), this.ParentWindow));
         }
 
-        private ControlListBoxItem CreateDialogItem<T>()
+        private ControlListBoxItem CreateDialogItem<T>(Action<T>? action = null)
             where T : CommonDialog
         {
+            if (action != null)
+                ObjectInit.AddAction<T>(action);
+
             var dialog = (T)ControlListBoxItem.CreateInstance(typeof(T))!;
             var button = new ShowDialogButton
             {

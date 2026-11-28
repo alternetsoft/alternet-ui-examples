@@ -17,7 +17,7 @@ namespace PropertyGridSample
     {
         public static bool DoSampleLocalization = true;
 
-        internal readonly SplittedControlsPanel panel = new();
+        internal readonly SplittedPropertyGridPanel panel = new();
 
         private readonly ContextMenuStrip propGridContextMenu = new();
         private MenuItem? resetMenu;
@@ -27,7 +27,7 @@ namespace PropertyGridSample
         static MainControl()
         {
             // Registers known collection property editors.
-            PropertyGrid.RegisterCollectionEditors();
+            PropertyGridUtils.RegisterCollectionEditors();
         }
 
         private static void InitSampleLocalization()
@@ -43,7 +43,7 @@ namespace PropertyGridSample
             KnownColorStrings.Default.Azure = "Azure color";
 
             // Sample localization of Enum property values
-            var brushTypeChoices = PropertyGrid.GetChoices<BrushType>();
+            var brushTypeChoices = PropertyGridUtils.GetChoices<BrushType>();
 
             brushTypeChoices.SetLabelForValue<BrushType>(
                 BrushType.LinearGradient,
@@ -54,12 +54,12 @@ namespace PropertyGridSample
                 "Radial Gradient");
 
             // Sample of hiding Enum value in PropertyGrid
-            var knownColorsChoices = PropertyGrid.GetChoices<PropertyGridKnownColors>();
+            var knownColorsChoices = PropertyGridUtils.GetChoices<PropertyGridKnownColors>();
             knownColorsChoices.RemoveValue<PropertyGridKnownColors>(PropertyGridKnownColors.Custom);
             knownColorsChoices.RemoveValue<PropertyGridKnownColors>(PropertyGridKnownColors.Black);
 
             // Sample localization of the property label
-            var prm = PropertyGrid.GetNewItemParams(typeof(AbstractControl), "Name");
+            var prm = PropertyGridUtils.GetNewItemParams(typeof(AbstractControl), "Name");
             if (prm is not null)
                 prm.Label = "(name)";
         }
@@ -123,6 +123,7 @@ namespace PropertyGridSample
                 panel.LogControl.BindApplicationLog();
 
                 panel.PropGrid.Required();
+                panel.InfoTextBox.Required();
                 panel.ActionsControl.Required();
 
                 panel.FillPanel.MinChildMargin = 10;
@@ -137,6 +138,7 @@ namespace PropertyGridSample
                         BorderSettings.DrawDesignCorners(
                             e.Graphics,
                             inflated,
+                            IsDarkBackground,
                             BorderSettings.DebugBorder);
                     }
                 };
@@ -178,12 +180,13 @@ namespace PropertyGridSample
 
                 ControlParent.HasBorder = true;
 
+                toolBoxFilterEdit.EmptyTextHint = "Filter controls...";
                 toolBoxFilterEdit.VerticalAlignment = VerticalAlignment.Top;
                 toolBoxFilterEdit.MarginBottom = 5;
-                toolBoxFilterEdit.InnerOuterBorder = InnerOuterSelector.Outer;
+                toolBoxFilterEdit.MarginTop = 5;
+
                 panel.LeftPanel.Children.Prepend(toolBoxFilterEdit);
 
-                toolBoxFilterEdit.InitSearchEdit();
 
                 panel.LeftPanel.Layout = LayoutStyle.Vertical;
             }
@@ -239,11 +242,11 @@ namespace PropertyGridSample
         }
 
 
-        private readonly TextBoxAndButton toolBoxFilterEdit = new()
+        private readonly SearchTextPicker toolBoxFilterEdit = new()
         {
         };
 
-        public StdTreeView ToolBox => panel.LeftListBox;
+        public XTreeView ToolBox => panel.LeftListBox;
 
         private void PropGrid_PropertyCustomCreate(object? sender, CreatePropertyEventArgs e)
         {
@@ -306,11 +309,15 @@ namespace PropertyGridSample
             {
                 if (DisposingOrDisposed)
                     return;
-                var item = ToolBox.SelectedItem as ControlListBoxItem;
-                var type = item?.InstanceType;
-                if (item?.PropInstance == e.Instance || e.Instance is null)
-                    Invoke(UpdatePropertyGrid);
-                Post(ControlParent.Refresh);
+                if (PropGrid.FirstItemInstance == e.Instance)
+                {
+                    Invoke(() =>
+                    {
+                        PropGrid.SetProps(e.Instance, sort: true);
+                        AfterSetProps();
+                        Post(ControlParent.Refresh);
+                    });
+                }
             });
         }
 
@@ -341,7 +348,7 @@ namespace PropertyGridSample
             {
                 if (PropGrid.FirstItemInstance == instance)
                     return;
-                PropGrid.SetProps(instance, true);
+                PropGrid.SetProps(instance, sort: true);
                 AfterSetProps();
                 return;
             }
@@ -349,6 +356,7 @@ namespace PropertyGridSample
             void DoAction()
             {
                 ControlParent.GetVisibleChildOrNull()?.Hide();
+
                 if (ToolBox.SelectedItem is not ControlListBoxItem item)
                 {
                     PropGrid.Clear();
@@ -376,7 +384,8 @@ namespace PropertyGridSample
 
                         if (control.Parent == null)
                         {
-                            control.VerticalAlignment = VerticalAlignment.Top;
+                            if(!control.FlagsAndAttributes.HasFlag("NoTopAlignment"))
+                                control.VerticalAlignment = VerticalAlignment.Top;
                             control.Parent = ControlParent;
                         }
 
